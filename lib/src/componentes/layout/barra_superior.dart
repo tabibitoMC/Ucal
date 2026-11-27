@@ -12,6 +12,7 @@ const titulosDePagina = {
   Pagina.datos: 'Vista de datos',
   Pagina.variables: 'Vista de variables',
   Pagina.analisis: 'Analizar',
+  Pagina.graficas: 'Gráficas',
   Pagina.resultados: 'Resultados',
   Pagina.ajustes: 'Ajustes',
 };

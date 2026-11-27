@@ -9,6 +9,7 @@ import 'dart:math';
 import '../distribuciones/distribuciones.dart';
 import '../modelos/dataset.dart';
 import '../modelos/resultado.dart';
+import '../graficas/graficas_relacion.dart';
 import 'calculos_basicos.dart';
 import 'formato.dart';
 
@@ -121,8 +122,11 @@ Resultado correlacionPearson(Dataset datos, int columnaX, int columnaY) {
     grafica: DatosGrafica(
       tipo: TipoGrafica.dispersion,
       titulo: '${variableX.nombreVisible} vs ${variableY.nombreVisible}',
+      tituloEjeX: variableX.nombreVisible,
+      tituloEjeY: variableY.nombreVisible,
       valoresX: valoresX,
       valoresY: valoresY,
+      recta: calcularRectaDeRegresion(valoresX, valoresY),
     ),
   );
 }

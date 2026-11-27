@@ -6,5 +6,7 @@
 - Gemini nunca calcula estadísticas; solo llena datos, aconseja, revisa y conversa.
 - Todo análisis nuevo: un archivo en `backend/lib/estadistica/`, registrarlo en `catalogo.dart`,
   y un test en `backend/test/` comparado contra scipy/R/SPSS.
+- Toda gráfica nueva: datos en `backend/lib/graficas/`, registro en `catalogo_graficas.dart`;
+  el dibujo en `lib/src/componentes/graficas/` y su caso en `grafica_resultado.dart`.
 - Nunca escribir la clave de Gemini en el código ni en archivos del repo.
 - Antes de terminar: `flutter analyze`, `flutter test` y `cd backend && dart test`.

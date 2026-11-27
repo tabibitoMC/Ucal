@@ -21,6 +21,33 @@ double probabilidadNormal(double z) {
   return 0.5 * (1 - erf);
 }
 
+/// Altura de la campana normal en x (función de densidad).
+/// Se usa para dibujar la curva normal encima del histograma.
+double densidadNormal(double x, double media, double desviacion) {
+  final z = (x - media) / desviacion;
+  return exp(-0.5 * z * z) / (desviacion * sqrt(2 * pi));
+}
+
+/// Cuantil de la normal estándar: el z tal que P(Z <= z) = p.
+/// Ejemplo: cuantilNormal(0.975) ≈ 1.96
+/// Método: búsqueda binaria, igual que en valorCriticoT.
+double cuantilNormal(double p) {
+  var bajo = -10.0;
+  var alto = 10.0;
+
+  for (var intento = 0; intento < 100; intento++) {
+    final medio = (bajo + alto) / 2;
+
+    if (probabilidadNormal(medio) < p) {
+      bajo = medio;
+    } else {
+      alto = medio;
+    }
+  }
+
+  return (bajo + alto) / 2;
+}
+
 /// p-valor bilateral de la t de Student.
 /// Se usa en pruebas t y en la correlación de Pearson.
 double pValorT(double t, double gradosLibertad) {

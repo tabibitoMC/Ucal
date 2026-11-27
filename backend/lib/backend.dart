@@ -11,6 +11,8 @@ export 'estadistica/catalogo.dart';
 export 'estadistica/formato.dart';
 
 // Gráficas
+export 'graficas/catalogo_graficas.dart';
+export 'graficas/graficas_numericas.dart' show sinVariable;
 export 'graficas/histograma.dart';
 
 // Importar archivos

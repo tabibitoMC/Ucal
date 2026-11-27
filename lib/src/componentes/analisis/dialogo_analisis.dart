@@ -1,5 +1,5 @@
-// Diálogo para elegir las variables de un análisis y ejecutarlo.
-// Es genérico: lee las entradas que pide el análisis desde el catálogo.
+// Diálogo para elegir las variables de un análisis o de una gráfica y ejecutarlo.
+// Es genérico: lee las entradas que pide cada uno desde su catálogo.
 
 import 'package:backend/backend.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,30 +9,40 @@ import '../../estado/estado_navegacion.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
 
-Future<void> mostrarDialogoAnalisis(BuildContext context, DefinicionAnalisis analisis) {
+/// [esGrafica] decide si se ejecuta como análisis o como gráfica.
+Future<void> mostrarDialogoAnalisis(
+  BuildContext context,
+  DefinicionAnalisis analisis, {
+  bool esGrafica = false,
+}) {
   return showDialog(
     context: context,
-    builder: (_) => DialogoAnalisis(analisis: analisis),
+    builder: (_) => DialogoAnalisis(analisis: analisis, esGrafica: esGrafica),
   );
 }
 
 class DialogoAnalisis extends StatefulWidget {
   final DefinicionAnalisis analisis;
+  final bool esGrafica;
 
-  const DialogoAnalisis({super.key, required this.analisis});
+  const DialogoAnalisis({super.key, required this.analisis, this.esGrafica = false});
 
   @override
   State<DialogoAnalisis> createState() => _DialogoAnalisisState();
 }
 
 class _DialogoAnalisisState extends State<DialogoAnalisis> {
-  // Una columna elegida por cada entrada que pide el análisis.
+  // Una columna elegida por cada entrada. null = falta elegir; -1 = "ninguna".
   late final List<int?> _columnasElegidas;
 
   @override
   void initState() {
     super.initState();
-    _columnasElegidas = List.filled(widget.analisis.entradas.length, null);
+    _columnasElegidas = [];
+    for (final entrada in widget.analisis.entradas) {
+      // Las opcionales empiezan en "ninguna"; las obligatorias, sin elegir.
+      _columnasElegidas.add(entrada.opcional ? sinVariable : null);
+    }
   }
 
   bool get _todoElegido => !_columnasElegidas.contains(null);
@@ -65,8 +75,8 @@ class _DialogoAnalisisState extends State<DialogoAnalisis> {
           child: const Text('Cancelar'),
         ),
         FilledButton.icon(
-          icon: const Icon(Icons.play_arrow_rounded),
-          label: const Text('Ejecutar'),
+          icon: Icon(widget.esGrafica ? Icons.insert_chart_outlined : Icons.play_arrow_rounded),
+          label: Text(widget.esGrafica ? 'Crear gráfica' : 'Ejecutar'),
           onPressed: _todoElegido ? _ejecutar : null,
         ),
       ],
@@ -76,8 +86,17 @@ class _DialogoAnalisisState extends State<DialogoAnalisis> {
   Widget _selectorDeVariable(Dataset datos, int indiceEntrada) {
     final entrada = widget.analisis.entradas[indiceEntrada];
 
-    // Solo ofrecemos las variables que sirven para esta entrada.
     final opciones = <DropdownMenuItem<int>>[];
+
+    // Las entradas opcionales se pueden dejar vacías.
+    if (entrada.opcional) {
+      opciones.add(const DropdownMenuItem(
+        value: sinVariable,
+        child: Text('(ninguna)', style: TextStyle(color: ColoresUcal.textoSuave)),
+      ));
+    }
+
+    // Solo ofrecemos las variables que sirven para esta entrada.
     for (var columna = 0; columna < datos.cantidadDeVariables; columna++) {
       final variable = datos.variables[columna];
       if (variableEsCompatible(entrada, variable)) {
@@ -107,7 +126,13 @@ class _DialogoAnalisisState extends State<DialogoAnalisis> {
       columnas.add(columna!);
     }
 
-    context.read<EstadoProyecto>().ejecutar(widget.analisis.id, columnas);
+    final proyecto = context.read<EstadoProyecto>();
+    if (widget.esGrafica) {
+      proyecto.generarGraficaNueva(widget.analisis.id, columnas);
+    } else {
+      proyecto.ejecutar(widget.analisis.id, columnas);
+    }
+
     context.read<EstadoNavegacion>().irA(Pagina.resultados);
     Navigator.of(context).pop();
   }

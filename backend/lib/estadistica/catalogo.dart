@@ -20,10 +20,14 @@ class EntradaAnalisis {
   /// Si es true, solo se ofrecen variables numéricas en el selector.
   final bool soloNumericas;
 
+  /// Si es true, el usuario puede dejarla vacía (llega como -1).
+  final bool opcional;
+
   const EntradaAnalisis({
     required this.nombre,
     required this.ayuda,
     this.soloNumericas = false,
+    this.opcional = false,
   });
 }
 

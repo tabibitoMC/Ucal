@@ -3,6 +3,17 @@
 
 import 'dart:math';
 
+import '../distribuciones/distribuciones.dart';
+import '../estadistica/calculos_basicos.dart';
+
+/// Un punto (x, y) de una curva.
+class PuntoCurva {
+  final double x;
+  final double y;
+
+  PuntoCurva(this.x, this.y);
+}
+
 class IntervaloHistograma {
   final double desde;
   final double hasta;
@@ -52,4 +63,40 @@ List<IntervaloHistograma> calcularIntervalos(List<double> valores) {
     intervalos.add(IntervaloHistograma(desde, desde + ancho, conteos[i]));
   }
   return intervalos;
+}
+
+/// La curva normal que se dibuja encima del histograma (como en SPSS).
+///
+/// La campana normal mide "probabilidad por unidad". Para que tenga la misma
+/// escala que las barras (que cuentan casos), se multiplica por
+/// n × ancho del intervalo.
+List<PuntoCurva> curvaNormalParaHistograma(List<double> valores) {
+  if (valores.length < 3) {
+    return [];
+  }
+
+  final media = calcularMedia(valores);
+  final desviacion = calcularDesviacion(valores);
+  if (desviacion == 0) {
+    return [];
+  }
+
+  final intervalos = calcularIntervalos(valores);
+  final anchoIntervalo = intervalos.first.hasta - intervalos.first.desde;
+  final escala = valores.length * anchoIntervalo;
+
+  // La curva va un poco más allá de los datos (± 3 desviaciones o el rango).
+  final desde = min(intervalos.first.desde, media - 3 * desviacion);
+  final hasta = max(intervalos.last.hasta, media + 3 * desviacion);
+
+  const cantidadDePuntos = 80;
+  final paso = (hasta - desde) / cantidadDePuntos;
+
+  final puntos = <PuntoCurva>[];
+  for (var i = 0; i <= cantidadDePuntos; i++) {
+    final x = desde + i * paso;
+    final y = densidadNormal(x, media, desviacion) * escala;
+    puntos.add(PuntoCurva(x, y));
+  }
+  return puntos;
 }
