@@ -1,0 +1,149 @@
+// Tarjeta con un resultado completo: tablas, gráfica, interpretación,
+// advertencias y la solución paso a paso (desplegable).
+
+import 'package:backend/backend.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../estado/estado_asistente.dart';
+import '../../estado/estado_navegacion.dart';
+import '../../estado/estado_proyecto.dart';
+import '../../tema/colores.dart';
+import '../comunes/tarjeta.dart';
+import '../graficas/grafica_resultado.dart';
+import 'pasos_solucion.dart';
+import 'tabla_resultado.dart';
+
+class TarjetaResultado extends StatelessWidget {
+  final Resultado resultado;
+
+  const TarjetaResultado({super.key, required this.resultado});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tarjeta(
+      titulo: resultado.titulo,
+      accion: _Botones(resultado: resultado),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final advertencia in resultado.advertencias) _Aviso(texto: advertencia),
+
+          for (final tabla in resultado.tablas)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: VistaTablaResultado(tabla: tabla),
+            ),
+
+          if (resultado.grafica != null) ...[
+            Text(resultado.grafica!.titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            GraficaResultado(datos: resultado.grafica!),
+            const SizedBox(height: 18),
+          ],
+
+          if (resultado.interpretacion.isNotEmpty) _Interpretacion(texto: resultado.interpretacion),
+
+          if (resultado.pasos.isNotEmpty)
+            Theme(
+              // Quitamos las líneas que el ExpansionTile pone por defecto.
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                leading: const Icon(Icons.school_outlined, color: ColoresUcal.primario),
+                title: const Text(
+                  'Ver solución paso a paso',
+                  style: TextStyle(fontWeight: FontWeight.w600, color: ColoresUcal.primarioOscuro),
+                ),
+                children: [PasosSolucion(pasos: resultado.pasos)],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Botones extends StatelessWidget {
+  final Resultado resultado;
+  const _Botones({required this.resultado});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextButton.icon(
+          icon: const Icon(Icons.fact_check_outlined, size: 18),
+          label: const Text('Revisar con Gemini'),
+          onPressed: () => _revisarConGemini(context),
+        ),
+        IconButton(
+          tooltip: 'Quitar',
+          icon: const Icon(Icons.close, size: 20, color: ColoresUcal.textoSuave),
+          onPressed: () => context.read<EstadoProyecto>().eliminarResultado(resultado),
+        ),
+      ],
+    );
+  }
+
+  void _revisarConGemini(BuildContext context) {
+    final asistente = context.read<EstadoAsistente>();
+    final proyecto = context.read<EstadoProyecto>();
+
+    asistente.cambiarModo(ModoAsistente.revision);
+    context.read<EstadoNavegacion>().abrirAsistente();
+    asistente.revisar(proyecto, resultado);
+  }
+}
+
+class _Aviso extends StatelessWidget {
+  final String texto;
+  const _Aviso({required this.texto});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: ColoresUcal.ambar.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: ColoresUcal.ambar.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: ColoresUcal.ambar, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(texto, style: const TextStyle(fontSize: 13))),
+        ],
+      ),
+    );
+  }
+}
+
+class _Interpretacion extends StatelessWidget {
+  final String texto;
+  const _Interpretacion({required this.texto});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: ColoresUcal.primarioSuave,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.lightbulb_outline, color: ColoresUcal.primarioOscuro, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(texto, style: const TextStyle(height: 1.4))),
+        ],
+      ),
+    );
+  }
+}
