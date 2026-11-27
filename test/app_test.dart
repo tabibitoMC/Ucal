@@ -23,7 +23,7 @@ void main() {
 
     await tester.pumpWidget(const UcalApp());
     await tester.pumpAndSettle();
-    expect(find.text('Empezar'), findsOneWidget);
+    expect(find.text('Primeros pasos'), findsOneWidget);
 
     final contexto = tester.element(find.byType(Scaffold).first);
     final proyecto = contexto.read<EstadoProyecto>();

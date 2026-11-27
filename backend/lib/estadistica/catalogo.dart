@@ -38,66 +38,75 @@ class DefinicionAnalisis {
   final String categoria;
   final List<EntradaAnalisis> entradas;
 
+  /// Una pregunta de ejemplo que responde, para saber cuándo usarlo.
+  /// Ej: "¿Cuál es la nota promedio del salón?"
+  final String ejemplo;
+
   const DefinicionAnalisis({
     required this.id,
     required this.nombre,
     required this.descripcion,
     required this.categoria,
     required this.entradas,
+    this.ejemplo = '',
   });
 }
 
 const catalogoDeAnalisis = [
   DefinicionAnalisis(
     id: 'descriptivos',
+    ejemplo: '¿Cuál es la nota promedio del salón y qué tan dispersas están?',
     nombre: 'Descriptivos',
     descripcion: 'Media, mediana, desviación, cuartiles, asimetría y curtosis.',
     categoria: 'Descriptiva',
     entradas: [
       EntradaAnalisis(
         nombre: 'Variable',
-        ayuda: 'Variable numérica a describir',
+        ayuda: 'Una variable numérica. Ej: nota, edad, peso',
         soloNumericas: true,
       ),
     ],
   ),
   DefinicionAnalisis(
     id: 'frecuencias',
+    ejemplo: '¿Cuántos alumnos hay de cada carrera?',
     nombre: 'Frecuencias',
     descripcion: 'Cuántas veces aparece cada valor, con porcentajes.',
     categoria: 'Descriptiva',
     entradas: [
       EntradaAnalisis(
         nombre: 'Variable',
-        ayuda: 'Cualquier variable, ideal si es categórica',
+        ayuda: 'Mejor si es categórica. Ej: carrera, sexo, turno',
       ),
     ],
   ),
   DefinicionAnalisis(
     id: 'prueba_t',
+    ejemplo: '¿Los del turno mañana sacan más nota que los de la noche?',
     nombre: 'Prueba t independiente',
     descripcion: 'Compara la media de dos grupos (incluye Levene y Welch).',
     categoria: 'Comparar medias',
     entradas: [
       EntradaAnalisis(
         nombre: 'Variable de prueba',
-        ayuda: 'Lo que quieres comparar (numérica)',
+        ayuda: 'Lo que comparas (numérica). Ej: nota',
         soloNumericas: true,
       ),
       EntradaAnalisis(
         nombre: 'Variable de agrupación',
-        ayuda: 'Debe tener exactamente 2 grupos',
+        ayuda: 'Debe tener exactamente 2 grupos. Ej: sexo, turno',
       ),
     ],
   ),
   DefinicionAnalisis(
     id: 'correlacion',
+    ejemplo: '¿A más horas de estudio, mejor nota?',
     nombre: 'Correlación de Pearson',
     descripcion: 'Mide si dos variables numéricas se mueven juntas.',
     categoria: 'Relaciones',
     entradas: [
-      EntradaAnalisis(nombre: 'Variable X', ayuda: 'Primera variable', soloNumericas: true),
-      EntradaAnalisis(nombre: 'Variable Y', ayuda: 'Segunda variable', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Variable X', ayuda: 'Numérica. Ej: horas de estudio', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Variable Y', ayuda: 'Numérica. Ej: nota', soloNumericas: true),
     ],
   ),
 ];

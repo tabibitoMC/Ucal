@@ -17,23 +17,26 @@ const catalogoDeGraficas = [
   // --- Categóricas ---
   DefinicionAnalisis(
     id: 'barras',
+    ejemplo: '¿Cuántos alumnos hay por carrera?',
     nombre: 'Barras',
     descripcion: 'Cuántos casos hay en cada categoría.',
     categoria: 'Categorías',
-    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Variable categórica')],
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Categórica. Ej: carrera, sexo')],
   ),
   DefinicionAnalisis(
     id: 'barras_agrupadas',
+    ejemplo: '¿Cuántos hombres y mujeres hay en cada carrera?',
     nombre: 'Barras agrupadas',
     descripcion: 'Cruza dos variables: una en el eje y otra por colores.',
     categoria: 'Categorías',
     entradas: [
-      EntradaAnalisis(nombre: 'Eje X', ayuda: 'Categorías del eje horizontal'),
-      EntradaAnalisis(nombre: 'Colores', ayuda: 'Una barra de color por categoría'),
+      EntradaAnalisis(nombre: 'Eje X', ayuda: 'Categorías del eje horizontal. Ej: carrera'),
+      EntradaAnalisis(nombre: 'Colores', ayuda: 'Un color por categoría. Ej: sexo'),
     ],
   ),
   DefinicionAnalisis(
     id: 'circular',
+    ejemplo: '¿Qué porcentaje de alumnos es de cada turno?',
     nombre: 'Circular',
     descripcion: 'El clásico "pastel": cada porción es un porcentaje del total.',
     categoria: 'Categorías',
@@ -41,6 +44,7 @@ const catalogoDeGraficas = [
   ),
   DefinicionAnalisis(
     id: 'anillo',
+    ejemplo: '¿Qué porcentaje respondió cada opción?',
     nombre: 'Anillo',
     descripcion: 'Como el circular, con el centro vacío. Más moderno.',
     categoria: 'Categorías',
@@ -48,66 +52,73 @@ const catalogoDeGraficas = [
   ),
   DefinicionAnalisis(
     id: 'lineas',
+    ejemplo: '¿Cuántos marcaron 1, 2, 3, 4 o 5 de satisfacción?',
     nombre: 'Líneas',
     descripcion: 'Polígono de frecuencias. Ideal para variables ordinales.',
     categoria: 'Categorías',
-    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Ordinal o numérica discreta')],
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Ordinal. Ej: satisfacción del 1 al 5')],
   ),
 
   // --- Numéricas ---
   DefinicionAnalisis(
     id: 'histograma',
+    ejemplo: '¿Cómo se reparten las notas? ¿Parecen normales?',
     nombre: 'Histograma',
     descripcion: 'Forma de la distribución, con la curva normal encima.',
     categoria: 'Distribución',
-    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Variable numérica', soloNumericas: true)],
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true)],
   ),
   DefinicionAnalisis(
     id: 'caja',
+    ejemplo: '¿Hay notas atípicas? ¿Qué turno tiene notas más altas?',
     nombre: 'Diagrama de caja',
     descripcion: 'Mediana, cuartiles y atípicos. Separa por grupos.',
     categoria: 'Distribución',
     entradas: [
-      EntradaAnalisis(nombre: 'Variable', ayuda: 'Variable numérica', soloNumericas: true),
-      EntradaAnalisis(nombre: 'Agrupar por', ayuda: 'Opcional: una caja por grupo', opcional: true),
+      EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Agrupar por', ayuda: 'Opcional: una caja por grupo. Ej: turno', opcional: true),
     ],
   ),
   DefinicionAnalisis(
     id: 'medias',
+    ejemplo: '¿Cuál es la nota promedio de cada carrera?',
     nombre: 'Barras de medias',
     descripcion: 'La media de una variable numérica en cada grupo.',
     categoria: 'Distribución',
     entradas: [
-      EntradaAnalisis(nombre: 'Variable', ayuda: 'Variable numérica', soloNumericas: true),
-      EntradaAnalisis(nombre: 'Grupos', ayuda: 'Variable categórica'),
+      EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Grupos', ayuda: 'Categórica. Ej: carrera, sexo'),
     ],
   ),
 
   // --- Relación ---
   DefinicionAnalisis(
     id: 'dispersion',
+    ejemplo: '¿Las horas de estudio y la nota van juntas?',
     nombre: 'Dispersión',
     descripcion: 'Un punto por caso. Sin grupos dibuja la recta de regresión.',
     categoria: 'Relación y normalidad',
     entradas: [
-      EntradaAnalisis(nombre: 'Eje X', ayuda: 'Variable numérica', soloNumericas: true),
-      EntradaAnalisis(nombre: 'Eje Y', ayuda: 'Variable numérica', soloNumericas: true),
-      EntradaAnalisis(nombre: 'Colorear por', ayuda: 'Opcional: un color por grupo', opcional: true),
+      EntradaAnalisis(nombre: 'Eje X', ayuda: 'Numérica. Ej: horas de estudio', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Eje Y', ayuda: 'Numérica. Ej: nota', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Colorear por', ayuda: 'Opcional: un color por grupo. Ej: turno', opcional: true),
     ],
   ),
   DefinicionAnalisis(
     id: 'qq',
+    ejemplo: '¿Puedo usar una prueba t con estas notas?',
     nombre: 'Q-Q normal',
     descripcion: '¿Son normales? Los puntos deben seguir la diagonal.',
     categoria: 'Relación y normalidad',
-    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Variable numérica', soloNumericas: true)],
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true)],
   ),
   DefinicionAnalisis(
     id: 'pp',
+    ejemplo: '¿Mis datos siguen una distribución normal?',
     nombre: 'P-P normal',
     descripcion: 'Igual que el Q-Q pero con probabilidades acumuladas.',
     categoria: 'Relación y normalidad',
-    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Variable numérica', soloNumericas: true)],
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true)],
   ),
 ];
 

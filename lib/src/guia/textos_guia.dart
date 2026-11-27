@@ -1,0 +1,233 @@
+// Todos los textos de ayuda de Ucal en un solo lugar.
+//
+// - descripcion: la frase corta que se ve arriba de cada pantalla.
+// - pasos: el mini tutorial que aparece la primera vez que entras
+//   (y cuando tocas el botón "?" de la barra superior).
+//
+// Si algo de la app confunde, este es el archivo para mejorar la explicación.
+
+import 'package:material_ui/material_ui.dart';
+
+import '../estado/estado_navegacion.dart';
+
+class PasoGuia {
+  final IconData icono;
+  final String titulo;
+  final String texto;
+
+  const PasoGuia(this.icono, this.titulo, this.texto);
+}
+
+class GuiaPantalla {
+  final String descripcion;
+  final List<PasoGuia> pasos;
+
+  const GuiaPantalla({required this.descripcion, required this.pasos});
+}
+
+const guiasDePantallas = {
+  Pagina.inicio: GuiaPantalla(
+    descripcion: 'Tu resumen. Sigue los "Primeros pasos" de abajo si es tu primera vez.',
+    pasos: [
+      PasoGuia(
+        Icons.waving_hand_outlined,
+        'Bienvenido a Ucal',
+        'Ucal es como SPSS: pones tus datos en una tabla, eliges un análisis o una gráfica '
+            'y te da los resultados con la solución paso a paso.',
+      ),
+      PasoGuia(
+        Icons.route_outlined,
+        'El camino siempre es el mismo',
+        '1. Datos: pones o importas tu tabla.\n'
+            '2. Variables: dices qué significa cada columna.\n'
+            '3. Estadísticas o Gráficas: eliges qué calcular.\n'
+            '4. Resultados: lees tablas, gráficas e interpretación.\n\n'
+            'El menú de la izquierda está ordenado en ese mismo orden.',
+      ),
+      PasoGuia(
+        Icons.auto_awesome,
+        'Gemini te ayuda',
+        'El botón morado de abajo a la derecha es el asistente. Puede llenar la tabla '
+            'desde un Excel, PDF o foto, revisar tus datos y explicarte los resultados.',
+      ),
+      PasoGuia(
+        Icons.help_outline,
+        '¿Te perdiste?',
+        'Cada pantalla tiene arriba una frase que dice para qué sirve. Y el botón "?" '
+            'de la barra superior vuelve a abrir esta guía cuando quieras.',
+      ),
+    ],
+  ),
+
+  Pagina.datos: GuiaPantalla(
+    descripcion: 'Aquí van tus datos: cada fila es un caso (una persona, un alumno…) '
+        'y cada columna una variable (edad, nota…). Toca una celda para escribir.',
+    pasos: [
+      PasoGuia(
+        Icons.grid_on_outlined,
+        'Filas y columnas',
+        'Cada FILA es un caso: un alumno, un paciente, una encuesta.\n'
+            'Cada COLUMNA es una variable: algo que mediste, como edad, nota o sexo.\n\n'
+            'Ejemplo: si encuestaste a 30 alumnos sobre edad y nota, tendrás 30 filas y 2 columnas.',
+      ),
+      PasoGuia(
+        Icons.upload_file,
+        'Tres formas de llenar la tabla',
+        '• Importar: si ya tienes un Excel o CSV ordenado (primera fila = nombres).\n'
+            '• Autollenar con Gemini: si tu archivo está desordenado, es un PDF o una foto.\n'
+            '• A mano: crea una variable y escribe en las celdas.',
+      ),
+      PasoGuia(
+        Icons.keyboard_return,
+        'Escribir es como en Excel',
+        'Toca una celda, escribe y presiona Enter: se guarda y baja a la siguiente fila. '
+            'Para decimales puedes usar punto o coma (15.5 o 15,5).',
+      ),
+      PasoGuia(
+        Icons.tag,
+        'Usa números para las categorías',
+        'Para cosas como sexo o turno, lo normal es escribir códigos: 1 = Hombre, 2 = Mujer. '
+            'Luego en "Vista de variables" dices qué significa cada código.',
+      ),
+    ],
+  ),
+
+  Pagina.variables: GuiaPantalla(
+    descripcion: 'Aquí describes cada columna: su nombre, qué significa y cómo se mide. '
+        'Así Ucal sabe qué análisis tienen sentido.',
+    pasos: [
+      PasoGuia(
+        Icons.badge_outlined,
+        'Nombre y etiqueta',
+        'Nombre: corto y sin espacios (ej: nota_final).\n'
+            'Etiqueta: la descripción completa que sale en tablas y gráficas '
+            '(ej: "Nota del examen final").',
+      ),
+      PasoGuia(
+        Icons.straighten,
+        'Nivel de medida (lo más importante)',
+        '• Nominal: categorías sin orden. Ej: sexo, carrera, distrito.\n'
+            '• Ordinal: categorías con orden. Ej: satisfacción del 1 al 5.\n'
+            '• Escala: números que se pueden medir y promediar. Ej: edad, nota, peso.',
+      ),
+      PasoGuia(
+        Icons.label_outline,
+        'Valores (etiquetas de los códigos)',
+        'Si en la columna "sexo" escribiste 1 y 2, aquí dices que 1 = Hombre y 2 = Mujer. '
+            'Así en los resultados verás "Hombre" en vez de "1".',
+      ),
+    ],
+  ),
+
+  Pagina.analisis: GuiaPantalla(
+    descripcion: 'Elige qué quieres calcular. Cada tarjeta trae una pregunta de ejemplo '
+        'para que sepas cuándo usarla.',
+    pasos: [
+      PasoGuia(
+        Icons.functions,
+        'Elige según tu pregunta',
+        '• "¿Cómo son mis datos?": Descriptivos o Frecuencias.\n'
+            '• "¿Hay diferencia entre 2 grupos?": Prueba t.\n'
+            '• "¿Una variable sube cuando la otra sube?": Correlación.',
+      ),
+      PasoGuia(
+        Icons.checklist,
+        'Luego eliges las variables',
+        'Al tocar una tarjeta se abre una ventana que te pide las variables. '
+            'Solo te muestra las que sirven para ese análisis.',
+      ),
+      PasoGuia(
+        Icons.school_outlined,
+        'Con solución paso a paso',
+        'Cada resultado trae las fórmulas con tus números reemplazados, '
+            'para que entiendas de dónde sale cada valor.',
+      ),
+    ],
+  ),
+
+  Pagina.graficas: GuiaPantalla(
+    descripcion: 'Elige un tipo de gráfica y luego las variables. La gráfica aparece en Resultados.',
+    pasos: [
+      PasoGuia(
+        Icons.pie_chart_outline,
+        'Categorías',
+        'Para variables nominales u ordinales (sexo, carrera, satisfacción): '
+            'barras, circular, anillo o líneas.',
+      ),
+      PasoGuia(
+        Icons.equalizer,
+        'Distribución',
+        'Para variables numéricas (nota, edad): el histograma muestra la forma, '
+            'el diagrama de caja muestra cuartiles y valores atípicos.',
+      ),
+      PasoGuia(
+        Icons.scatter_plot_outlined,
+        'Relación y normalidad',
+        'Dispersión: ¿dos variables numéricas van juntas?\n'
+            'Q-Q y P-P: ¿mis datos son normales? (los puntos deben seguir la diagonal).',
+      ),
+    ],
+  ),
+
+  Pagina.resultados: GuiaPantalla(
+    descripcion: 'Aquí aparece todo lo que calculas, lo más nuevo arriba. '
+        'Lee la interpretación en el recuadro celeste.',
+    pasos: [
+      PasoGuia(
+        Icons.table_chart_outlined,
+        'Cómo leer un resultado',
+        '1. Los avisos amarillos (si hay): cosas a tener en cuenta.\n'
+            '2. Las tablas: los números.\n'
+            '3. La gráfica.\n'
+            '4. El recuadro celeste: qué significa todo en palabras.',
+      ),
+      PasoGuia(
+        Icons.school_outlined,
+        'Solución paso a paso',
+        'Toca "Ver solución paso a paso" para ver cada fórmula con tus datos. '
+            'Ideal para estudiar o para tu informe.',
+      ),
+      PasoGuia(
+        Icons.fact_check_outlined,
+        'Revisar con Gemini',
+        'Si no estás seguro de haber elegido bien el análisis, toca "Revisar con Gemini": '
+            'te dirá si es correcto, mejorable o si falta algo.',
+      ),
+    ],
+  ),
+
+  Pagina.ajustes: GuiaPantalla(
+    descripcion: 'Tu clave de Gemini, el modelo de IA y opciones del proyecto.',
+    pasos: [
+      PasoGuia(
+        Icons.vpn_key_outlined,
+        'Clave de Gemini',
+        'La clave se guarda cifrada solo en este dispositivo. Sin clave, Ucal funciona '
+            'igual pero sin el asistente.',
+      ),
+    ],
+  ),
+};
+
+// -----------------------------------------------------------------------------
+// Explicaciones del tipo y nivel de medida (se usan en varios lugares)
+// -----------------------------------------------------------------------------
+
+class ExplicacionOpcion {
+  final String nombre;
+  final String descripcion;
+  final String ejemplo;
+
+  const ExplicacionOpcion(this.nombre, this.descripcion, this.ejemplo);
+}
+
+const explicacionesDeNivel = {
+  'nominal': ExplicacionOpcion('Nominal', 'Categorías sin orden', 'sexo, carrera, distrito'),
+  'ordinal': ExplicacionOpcion('Ordinal', 'Categorías con orden', 'satisfacción 1–5, nivel A/B/C'),
+  'escala': ExplicacionOpcion('Escala', 'Números que se miden y promedian', 'edad, nota, peso, sueldo'),
+};
+
+const explicacionesDeTipo = {
+  'numerica': ExplicacionOpcion('Número', 'Valores numéricos (también códigos 1, 2, 3)', '15, 20.5, 1'),
+  'texto': ExplicacionOpcion('Texto', 'Palabras que no se pueden promediar', 'nombres, comentarios'),
+};

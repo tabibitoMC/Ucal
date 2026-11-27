@@ -12,11 +12,13 @@ import 'package:provider/provider.dart';
 
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
+import '../../guia/textos_guia.dart';
 import 'celda_datos.dart';
 
 const anchoColumna = 130.0;
 const anchoNumeroFila = 56.0;
 const altoFila = 40.0;
+const altoEncabezado = 54.0;
 
 class GrillaDatos extends StatefulWidget {
   const GrillaDatos({super.key});
@@ -89,7 +91,7 @@ class _GrillaDatosState extends State<GrillaDatos> {
 
   Widget _construirEncabezado(Dataset datos) {
     return Container(
-      height: altoFila + 4,
+      height: altoEncabezado,
       decoration: const BoxDecoration(
         color: ColoresUcal.fondo,
         border: Border(bottom: BorderSide(color: ColoresUcal.borde, width: 1.5)),
@@ -97,29 +99,7 @@ class _GrillaDatosState extends State<GrillaDatos> {
       child: Row(
         children: [
           const SizedBox(width: anchoNumeroFila),
-          for (final variable in datos.variables)
-            Container(
-              width: anchoColumna,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              alignment: Alignment.centerLeft,
-              child: Row(
-                children: [
-                  Icon(
-                    variable.tipo == TipoVariable.numerica ? Icons.tag : Icons.text_fields,
-                    size: 14,
-                    color: ColoresUcal.primario,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      variable.nombre,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          for (final variable in datos.variables) _EncabezadoColumna(variable: variable),
         ],
       ),
     );
@@ -148,6 +128,7 @@ class _GrillaDatosState extends State<GrillaDatos> {
           for (var columna = 0; columna < datos.cantidadDeVariables; columna++)
             CeldaDatos(
               texto: filaExiste ? datos.leerCelda(fila, columna) : '',
+              pista: ejemploParaCelda(datos.variables[columna]),
               editando: _filaEditando == fila && _columnaEditando == columna,
               cursorIA: _cursorEstaEn(proyecto, fila, columna),
               textoIA: proyecto.textoEscribiendoIA,
@@ -248,4 +229,89 @@ class _GrillaDatosState extends State<GrillaDatos> {
       curve: Curves.easeOut,
     );
   }
+}
+
+/// El título de una columna: nombre en negrita y, debajo en gris pequeño,
+/// la etiqueta o el tipo, para que se sepa qué va en esa columna.
+class _EncabezadoColumna extends StatelessWidget {
+  final Variable variable;
+
+  const _EncabezadoColumna({required this.variable});
+
+  @override
+  Widget build(BuildContext context) {
+    final esNumerica = variable.tipo == TipoVariable.numerica;
+
+    return Tooltip(
+      message: _explicacionCompleta(),
+      child: Container(
+        width: anchoColumna,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(esNumerica ? Icons.tag : Icons.text_fields, size: 14, color: ColoresUcal.primario),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    variable.nombre,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              _subtitulo(),
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: ColoresUcal.textoSuave),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Si tiene etiqueta, la etiqueta. Si no, el tipo y nivel: "número · escala".
+  String _subtitulo() {
+    if (variable.etiqueta.isNotEmpty) {
+      return variable.etiqueta;
+    }
+    final tipo = explicacionesDeTipo[variable.tipo.name]!.nombre.toLowerCase();
+    final nivel = explicacionesDeNivel[variable.nivel.name]!.nombre.toLowerCase();
+    return '$tipo · $nivel';
+  }
+
+  String _explicacionCompleta() {
+    final nivel = explicacionesDeNivel[variable.nivel.name]!;
+    final lineas = [
+      variable.nombreVisible,
+      '${nivel.nombre}: ${nivel.descripcion.toLowerCase()}',
+    ];
+    if (variable.etiquetasDeValor.isNotEmpty) {
+      final codigos = <String>[];
+      for (final entrada in variable.etiquetasDeValor.entries) {
+        codigos.add('${entrada.key} = ${entrada.value}');
+      }
+      lineas.add('Códigos: ${codigos.join(', ')}');
+    }
+    return lineas.join('\n');
+  }
+}
+
+/// Ejemplo gris que aparece dentro de la celda al editarla.
+String ejemploParaCelda(Variable variable) {
+  // Si tiene códigos, mostramos el primero: "ej: 1 (Hombre)".
+  if (variable.etiquetasDeValor.isNotEmpty) {
+    final primero = variable.etiquetasDeValor.entries.first;
+    return 'ej: ${primero.key} (${primero.value})';
+  }
+  if (variable.tipo == TipoVariable.texto) {
+    return 'escribe un texto';
+  }
+  return 'escribe un número';
 }

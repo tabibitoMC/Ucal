@@ -8,10 +8,11 @@ import 'package:provider/provider.dart';
 import '../componentes/comunes/tarjeta.dart';
 import '../componentes/comunes/tarjeta_indicador.dart';
 import '../componentes/graficas/histograma.dart';
+import '../componentes/guia/descripcion_pantalla.dart';
 import '../estado/estado_asistente.dart';
+import '../estado/estado_guia.dart';
 import '../estado/estado_navegacion.dart';
 import '../estado/estado_proyecto.dart';
-import '../servicios/importar_con_mensajes.dart';
 import '../tema/colores.dart';
 
 class PantallaInicio extends StatelessWidget {
@@ -24,6 +25,8 @@ class PantallaInicio extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
+        const DescripcionPantalla(pagina: Pagina.inicio),
+        const SizedBox(height: 20),
         _FilaDeIndicadores(proyecto: proyecto),
         const SizedBox(height: 20),
         LayoutBuilder(
@@ -33,15 +36,15 @@ class PantallaInicio extends StatelessWidget {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 3, child: _VistaRapida(datos: proyecto.datos)),
+                  const Expanded(flex: 2, child: _PrimerosPasos()),
                   const SizedBox(width: 20),
-                  const Expanded(flex: 2, child: _AccionesRapidas()),
+                  Expanded(flex: 3, child: _VistaRapida(datos: proyecto.datos)),
                 ],
               );
             }
             return Column(
               children: [
-                const _AccionesRapidas(),
+                const _PrimerosPasos(),
                 const SizedBox(height: 20),
                 _VistaRapida(datos: proyecto.datos),
               ],
@@ -118,101 +121,188 @@ class _FilaDeIndicadores extends StatelessWidget {
   }
 }
 
-class _AccionesRapidas extends StatelessWidget {
-  const _AccionesRapidas();
+/// Lista guiada con los 4 pasos para usar Ucal. Marca con ✓ los que ya
+/// hiciste y resalta el que toca ahora, para que siempre sepas qué sigue.
+class _PrimerosPasos extends StatelessWidget {
+  const _PrimerosPasos();
 
   @override
   Widget build(BuildContext context) {
+    final proyecto = context.watch<EstadoProyecto>();
+    final guia = context.watch<EstadoGuia>();
+    final navegacion = context.read<EstadoNavegacion>();
+
+    final hayDatos = !proyecto.datos.estaVacio;
+    final revisoVariables = hayDatos && guia.yaVio(Pagina.variables);
+    final hayResultados = proyecto.resultados.isNotEmpty;
+    final vioResultados = hayResultados && guia.yaVio(Pagina.resultados);
+
+    // El paso actual es el primero que falta.
+    final hechos = [hayDatos, revisoVariables, hayResultados, vioResultados];
+    final pasoActual = hechos.indexOf(false);
+
     return Tarjeta(
-      titulo: 'Empezar',
+      titulo: 'Primeros pasos',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _BotonAccion(
-            icono: Icons.upload_file,
-            titulo: 'Importar Excel o CSV',
-            subtitulo: 'Carga directa de un archivo ordenado',
-            color: ColoresUcal.primario,
-            alTocar: () => importarArchivoConMensajes(context),
+          _Paso(
+            numero: 1,
+            titulo: 'Pon tus datos en la tabla',
+            texto: 'Importa un Excel/CSV, deja que Gemini lo llene o escríbelos a mano.',
+            hecho: hechos[0],
+            esElActual: pasoActual == 0,
+            boton: TextButton(
+              onPressed: () => navegacion.irA(Pagina.datos),
+              child: const Text('Ir a la tabla'),
+            ),
           ),
-          _BotonAccion(
-            icono: Icons.auto_awesome,
-            titulo: 'Autollenar con Gemini',
-            subtitulo: 'Para archivos desordenados, PDF o fotos',
-            color: ColoresUcal.geminiAzul,
-            alTocar: () => _abrirAutollenado(context),
+          _Paso(
+            numero: 2,
+            titulo: 'Revisa tus variables',
+            texto: 'Dile a Ucal qué es cada columna (ej: 1 = Hombre, 2 = Mujer).',
+            hecho: hechos[1],
+            esElActual: pasoActual == 1,
+            boton: TextButton(
+              onPressed: () => navegacion.irA(Pagina.variables),
+              child: const Text('Ver variables'),
+            ),
           ),
-          _BotonAccion(
-            icono: Icons.functions,
-            titulo: 'Nuevo análisis',
-            subtitulo: 'Descriptivos, frecuencias, prueba t…',
-            color: ColoresUcal.violeta,
-            alTocar: () => context.read<EstadoNavegacion>().irA(Pagina.analisis),
+          _Paso(
+            numero: 3,
+            titulo: 'Calcula o grafica',
+            texto: 'Elige un análisis (promedios, prueba t…) o una gráfica.',
+            hecho: hechos[2],
+            esElActual: pasoActual == 2,
+            boton: Wrap(
+              children: [
+                TextButton(
+                  onPressed: () => navegacion.irA(Pagina.analisis),
+                  child: const Text('Estadísticas'),
+                ),
+                TextButton(
+                  onPressed: () => navegacion.irA(Pagina.graficas),
+                  child: const Text('Gráficas'),
+                ),
+              ],
+            ),
+          ),
+          _Paso(
+            numero: 4,
+            titulo: 'Lee tus resultados',
+            texto: 'Tablas, gráfica, interpretación y la solución paso a paso.',
+            hecho: hechos[3],
+            esElActual: pasoActual == 3,
+            esElUltimo: true,
+            boton: TextButton(
+              onPressed: () => navegacion.irA(Pagina.resultados),
+              child: const Text('Ver resultados'),
+            ),
+          ),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(foregroundColor: ColoresUcal.geminiAzul),
+            icon: const Icon(Icons.auto_awesome, size: 18),
+            label: const Text('¿Dudas? Pregúntale a Gemini'),
+            onPressed: () {
+              context.read<EstadoAsistente>().cambiarModo(ModoAsistente.chat);
+              navegacion.abrirAsistente();
+            },
           ),
         ],
       ),
     );
   }
-
-  void _abrirAutollenado(BuildContext context) {
-    context.read<EstadoAsistente>().cambiarModo(ModoAsistente.autollenado);
-    context.read<EstadoNavegacion>().abrirAsistente();
-  }
 }
 
-class _BotonAccion extends StatelessWidget {
-  final IconData icono;
+class _Paso extends StatelessWidget {
+  final int numero;
   final String titulo;
-  final String subtitulo;
-  final Color color;
-  final VoidCallback alTocar;
+  final String texto;
+  final bool hecho;
+  final bool esElActual;
+  final bool esElUltimo;
+  final Widget boton;
 
-  const _BotonAccion({
-    required this.icono,
+  const _Paso({
+    required this.numero,
     required this.titulo,
-    required this.subtitulo,
-    required this.color,
-    required this.alTocar,
+    required this.texto,
+    required this.hecho,
+    required this.esElActual,
+    required this.boton,
+    this.esElUltimo = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: alTocar,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: ColoresUcal.borde),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
+    // Verde si está hecho, cian si es el que toca, gris si falta.
+    var color = ColoresUcal.borde;
+    if (hecho) {
+      color = ColoresUcal.verde;
+    } else if (esElActual) {
+      color = ColoresUcal.primario;
+    }
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Círculo con el número (o ✓) y la línea que une los pasos.
+          Column(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icono, color: color, size: 22),
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: hecho || esElActual ? color : ColoresUcal.fondo,
+                child: hecho
+                    ? const Icon(Icons.check, size: 16, color: Colors.white)
+                    : Text(
+                        '$numero',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: esElActual ? Colors.white : ColoresUcal.textoSuave,
+                        ),
+                      ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text(subtitulo, style: const TextStyle(fontSize: 12, color: ColoresUcal.textoSuave)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: ColoresUcal.textoSuave),
+              if (!esElUltimo)
+                Expanded(child: Container(width: 2, color: hecho ? ColoresUcal.verde : ColoresUcal.borde)),
             ],
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Wrap: si no entra en una línea, la etiqueta "AHORA" baja.
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      if (esElActual)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: ColoresUcal.primarioSuave,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            'AHORA',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: ColoresUcal.primarioOscuro),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Text(texto, style: const TextStyle(fontSize: 12.5, color: ColoresUcal.textoSuave)),
+                  Align(alignment: Alignment.centerLeft, child: boton),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

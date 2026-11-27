@@ -11,9 +11,11 @@ import 'package:provider/provider.dart';
 import '../componentes/asistente/dialogo_clave_api.dart';
 import '../componentes/asistente/globo_asistente.dart';
 import '../componentes/asistente/panel_asistente.dart';
+import '../componentes/guia/tutorial_pantalla.dart';
 import '../componentes/layout/barra_lateral.dart';
 import '../componentes/layout/barra_superior.dart';
 import '../estado/estado_asistente.dart';
+import '../estado/estado_guia.dart';
 import '../estado/estado_navegacion.dart';
 import '../tema/colores.dart';
 import 'pantalla_ajustes.dart';
@@ -35,25 +37,61 @@ class EstructuraPrincipal extends StatefulWidget {
 }
 
 class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
+  // Para mostrar el tutorial solo cuando se cambia de pantalla.
+  Pagina? _ultimaPagina;
+  bool _arranqueTerminado = false;
+
   @override
   void initState() {
     super.initState();
-    _pedirClaveSiFalta();
+    _alAbrirLaApp();
   }
 
-  /// Al abrir la app, si no hay clave de Gemini guardada, la pedimos.
-  Future<void> _pedirClaveSiFalta() async {
+  /// Al abrir la app: 1) pedir la clave de Gemini si falta,
+  /// 2) mostrar el tutorial de bienvenida si es la primera vez.
+  Future<void> _alAbrirLaApp() async {
     final asistente = context.read<EstadoAsistente>();
+    final guia = context.read<EstadoGuia>();
     await asistente.cargarAjustes();
+    await guia.cargar();
 
     if (!asistente.tieneClave && mounted) {
       await mostrarDialogoClaveApi(context);
     }
+
+    _arranqueTerminado = true;
+    if (mounted) {
+      _mostrarTutorialSiEsNueva(context.read<EstadoNavegacion>().paginaActual);
+    }
+  }
+
+  /// Si el usuario nunca vio el tutorial de esta pantalla, se lo mostramos.
+  void _mostrarTutorialSiEsNueva(Pagina pagina) {
+    _ultimaPagina = pagina;
+    if (context.read<EstadoGuia>().yaVio(pagina)) {
+      return;
+    }
+    mostrarTutorial(context, pagina);
+  }
+
+  /// Se llama en cada dibujo; solo actúa cuando la pantalla cambió.
+  void _revisarCambioDePantalla(Pagina pagina) {
+    if (!_arranqueTerminado || pagina == _ultimaPagina) {
+      return;
+    }
+    // Esperamos a que la pantalla nueva termine de dibujarse.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _mostrarTutorialSiEsNueva(pagina);
+      }
+    });
+    _ultimaPagina = pagina;
   }
 
   @override
   Widget build(BuildContext context) {
     final navegacion = context.watch<EstadoNavegacion>();
+    _revisarCambioDePantalla(navegacion.paginaActual);
     final esEscritorio = MediaQuery.sizeOf(context).width >= _anchoMinimoEscritorio;
 
     return Scaffold(

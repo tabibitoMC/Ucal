@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../estado/estado_navegacion.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
+import '../guia/pregunta_de_ejemplo.dart';
 
 /// [esGrafica] decide si se ejecuta como análisis o como gráfica.
 Future<void> mostrarDialogoAnalisis(
@@ -63,6 +64,8 @@ class _DialogoAnalisisState extends State<DialogoAnalisis> {
               widget.analisis.descripcion,
               style: const TextStyle(color: ColoresUcal.textoSuave),
             ),
+            const SizedBox(height: 8),
+            PreguntaDeEjemplo(pregunta: widget.analisis.ejemplo),
             const SizedBox(height: 18),
             for (var i = 0; i < widget.analisis.entradas.length; i++)
               _selectorDeVariable(datos, i),
@@ -108,10 +111,13 @@ class _DialogoAnalisisState extends State<DialogoAnalisis> {
       padding: const EdgeInsets.only(bottom: 14),
       child: DropdownButtonFormField<int>(
         initialValue: _columnasElegidas[indiceEntrada],
+        hint: const Text('Elige una variable…', style: TextStyle(color: ColoresUcal.textoSuave)),
         items: opciones,
         decoration: InputDecoration(
           labelText: entrada.nombre,
-          helperText: entrada.ayuda,
+          // Si ninguna variable sirve, lo decimos en vez de mostrar una lista vacía.
+          helperText: opciones.isEmpty ? 'No tienes variables de este tipo todavía.' : entrada.ayuda,
+          helperMaxLines: 2,
         ),
         onChanged: (columna) {
           setState(() => _columnasElegidas[indiceEntrada] = columna);

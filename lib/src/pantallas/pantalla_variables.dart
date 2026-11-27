@@ -7,7 +7,11 @@ import 'package:provider/provider.dart';
 
 import '../componentes/comunes/estado_vacio.dart';
 import '../componentes/comunes/tarjeta.dart';
+import '../componentes/guia/descripcion_pantalla.dart';
 import '../componentes/variables/dialogo_etiquetas_valor.dart';
+import '../componentes/variables/dialogo_nueva_variable.dart';
+import '../estado/estado_navegacion.dart';
+import '../guia/textos_guia.dart';
 import '../estado/estado_proyecto.dart';
 import '../tema/colores.dart';
 
@@ -15,7 +19,7 @@ import '../tema/colores.dart';
 const _anchoNombre = 160.0;
 const _anchoEtiqueta = 220.0;
 const _anchoTipo = 150.0;
-const _anchoNivel = 150.0;
+const _anchoNivel = 210.0;
 const _anchoValores = 150.0;
 const _anchoAcciones = 50.0;
 // Texto normal (no negrita) dentro de los campos.
@@ -33,22 +37,31 @@ class PantallaVariables extends StatelessWidget {
     final variables = proyecto.datos.variables;
 
     if (variables.isEmpty) {
-      return const EstadoVacio(
+      return EstadoVacio(
         icono: Icons.view_column_outlined,
-        titulo: 'No hay variables',
-        mensaje: 'Importa datos o crea variables desde la Vista de datos.',
+        titulo: 'Todavía no hay variables',
+        mensaje:
+            'Las variables son las columnas de tu tabla (ej: edad, nota, sexo).\n'
+            'Créalas aquí o importa un archivo en la Vista de datos.',
+        accion: FilledButton.icon(
+          icon: const Icon(Icons.add),
+          label: const Text('Crear la primera variable'),
+          onPressed: () => mostrarDialogoNuevaVariable(context),
+        ),
       );
     }
 
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        const DescripcionPantalla(pagina: Pagina.variables),
+        const SizedBox(height: 16),
         Tarjeta(
           titulo: '${variables.length} variables',
           accion: TextButton.icon(
             icon: const Icon(Icons.add),
             label: const Text('Nueva variable'),
-            onPressed: proyecto.agregarVariable,
+            onPressed: () => mostrarDialogoNuevaVariable(context),
           ),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -80,20 +93,42 @@ class _Encabezados extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const estilo = TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: ColoresUcal.textoSuave);
-
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 40, child: Text('#', style: estilo)),
-          SizedBox(width: _anchoNombre, child: Text('Nombre', style: estilo)),
-          SizedBox(width: _anchoEtiqueta, child: Text('Etiqueta', style: estilo)),
-          SizedBox(width: _anchoTipo, child: Text('Tipo', style: estilo)),
-          SizedBox(width: _anchoNivel, child: Text('Nivel de medida', style: estilo)),
-          SizedBox(width: _anchoValores, child: Text('Valores', style: estilo)),
+          SizedBox(width: 40, child: _TituloColumna('#', '')),
+          SizedBox(width: _anchoNombre, child: _TituloColumna('Nombre', 'corto, sin espacios')),
+          SizedBox(width: _anchoEtiqueta, child: _TituloColumna('Etiqueta', 'qué significa, en palabras')),
+          SizedBox(width: _anchoTipo, child: _TituloColumna('Tipo', 'número o texto')),
+          SizedBox(width: _anchoNivel, child: _TituloColumna('Nivel de medida', 'cómo se mide')),
+          SizedBox(width: _anchoValores, child: _TituloColumna('Valores', 'qué es cada código')),
         ],
       ),
+    );
+  }
+}
+
+/// Título de columna con una mini explicación en gris debajo.
+class _TituloColumna extends StatelessWidget {
+  final String titulo;
+  final String explicacion;
+
+  const _TituloColumna(this.titulo, this.explicacion);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titulo,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: ColoresUcal.texto),
+        ),
+        if (explicacion.isNotEmpty)
+          Text(explicacion, style: const TextStyle(fontSize: 11, color: ColoresUcal.textoSuave)),
+      ],
     );
   }
 }
@@ -107,6 +142,10 @@ class _FilaVariable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final proyecto = context.read<EstadoProyecto>();
+
+    // El "style" de un desplegable reemplaza la fuente de la app en vez de
+    // heredarla, así que partimos del estilo del tema.
+    final estiloDesplegable = Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 14);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -124,6 +163,7 @@ class _FilaVariable extends StatelessWidget {
             child: TextFormField(
               initialValue: variable.nombre,
               style: _estiloCampo,
+              decoration: const InputDecoration(hintText: 'ej: nota_final'),
               onChanged: (texto) {
                 variable.nombre = texto.trim();
                 proyecto.avisarCambioDeVariable();
@@ -135,7 +175,7 @@ class _FilaVariable extends StatelessWidget {
             child: TextFormField(
               initialValue: variable.etiqueta,
               style: _estiloCampo,
-              decoration: const InputDecoration(hintText: 'Descripción'),
+              decoration: const InputDecoration(hintText: 'Describe la columna'),
               onChanged: (texto) {
                 variable.etiqueta = texto.trim();
                 proyecto.avisarCambioDeVariable();
@@ -147,10 +187,16 @@ class _FilaVariable extends StatelessWidget {
             child: DropdownButtonFormField<TipoVariable>(
               isExpanded: true, // si el texto no cabe, se recorta en vez de desbordar
               initialValue: variable.tipo,
-              style: _estiloCampo,
-              items: const [
-                DropdownMenuItem(value: TipoVariable.numerica, child: Text('Numérica')),
-                DropdownMenuItem(value: TipoVariable.texto, child: Text('Texto')),
+              style: estiloDesplegable,
+              items: [
+                for (final tipo in TipoVariable.values)
+                  DropdownMenuItem(
+                    value: tipo,
+                    child: Tooltip(
+                      message: explicacionesDeTipo[tipo.name]!.descripcion,
+                      child: Text(explicacionesDeTipo[tipo.name]!.nombre),
+                    ),
+                  ),
               ],
               onChanged: (tipo) {
                 variable.tipo = tipo!;
@@ -163,11 +209,18 @@ class _FilaVariable extends StatelessWidget {
             child: DropdownButtonFormField<NivelMedida>(
               isExpanded: true, // si el texto no cabe, se recorta en vez de desbordar
               initialValue: variable.nivel,
-              style: _estiloCampo,
-              items: const [
-                DropdownMenuItem(value: NivelMedida.nominal, child: Text('Nominal')),
-                DropdownMenuItem(value: NivelMedida.ordinal, child: Text('Ordinal')),
-                DropdownMenuItem(value: NivelMedida.escala, child: Text('Escala')),
+              style: estiloDesplegable,
+              // En la lista desplegable se ve la explicación; ya elegido, solo el nombre.
+              selectedItemBuilder: (context) => [
+                for (final nivel in NivelMedida.values)
+                  Text(explicacionesDeNivel[nivel.name]!.nombre, style: _estiloCampo),
+              ],
+              items: [
+                for (final nivel in NivelMedida.values)
+                  DropdownMenuItem(
+                    value: nivel,
+                    child: _OpcionNivel(nivel: nivel),
+                  ),
               ],
               onChanged: (nivel) {
                 variable.nivel = nivel!;
@@ -181,7 +234,7 @@ class _FilaVariable extends StatelessWidget {
               onPressed: () => mostrarDialogoEtiquetasValor(context, variable),
               child: Text(
                 variable.etiquetasDeValor.isEmpty
-                    ? 'Ninguno'
+                    ? 'Agregar códigos'
                     : '${variable.etiquetasDeValor.length} etiquetas',
               ),
             ),
@@ -205,10 +258,34 @@ class _Celda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: ancho,
-      padding: const EdgeInsets.only(right: 10),
-      child: child,
+    return Container(width: ancho, padding: const EdgeInsets.only(right: 10), child: child);
+  }
+}
+
+/// Opción del desplegable de nivel: nombre + descripción + ejemplo.
+class _OpcionNivel extends StatelessWidget {
+  final NivelMedida nivel;
+  const _OpcionNivel({required this.nivel});
+
+  @override
+  Widget build(BuildContext context) {
+    final explicacion = explicacionesDeNivel[nivel.name]!;
+
+    return Tooltip(
+      message: 'Ej: ${explicacion.ejemplo}',
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(explicacion.nombre, style: _estiloCampo),
+          Text(
+            explicacion.descripcion,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, color: ColoresUcal.textoSuave),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 
 import '../componentes/analisis/dialogo_analisis.dart';
 import '../componentes/comunes/estado_vacio.dart';
+import '../componentes/guia/descripcion_pantalla.dart';
+import '../componentes/guia/pregunta_de_ejemplo.dart';
 import '../estado/estado_navegacion.dart';
 import '../estado/estado_proyecto.dart';
 import '../tema/colores.dart';
@@ -61,11 +63,8 @@ class PantallaGraficas extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
-          'Elige un tipo de gráfica. Si no sabes cuál usar, pídele consejo a Gemini.',
-          style: TextStyle(color: ColoresUcal.textoSuave),
-        ),
-        const SizedBox(height: 20),
+        const DescripcionPantalla(pagina: Pagina.graficas),
+        const SizedBox(height: 22),
         for (final categoria in porCategoria.keys) ...[
           Text(categoria, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
@@ -104,7 +103,7 @@ class _TarjetaGrafica extends StatelessWidget {
           borderRadius: BorderRadius.circular(radioTarjeta),
           onTap: () => mostrarDialogoAnalisis(context, grafica, esGrafica: true),
           child: Container(
-            height: 160,
+            height: 205,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radioTarjeta),
@@ -125,13 +124,12 @@ class _TarjetaGrafica extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(grafica.nombre, style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Expanded(
-                  child: Text(
-                    grafica.descripcion,
-                    overflow: TextOverflow.fade,
-                    style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 12.5, height: 1.35),
-                  ),
+                Text(
+                  grafica.descripcion,
+                  style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 12.5, height: 1.35),
                 ),
+                const Spacer(),
+                PreguntaDeEjemplo(pregunta: grafica.ejemplo),
               ],
             ),
           ),

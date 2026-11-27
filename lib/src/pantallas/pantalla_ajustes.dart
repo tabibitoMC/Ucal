@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 
 import '../componentes/asistente/dialogo_clave_api.dart';
 import '../componentes/comunes/tarjeta.dart';
+import '../componentes/guia/descripcion_pantalla.dart';
+import '../estado/estado_guia.dart';
+import '../estado/estado_navegacion.dart';
 import '../estado/estado_asistente.dart';
 import '../estado/estado_proyecto.dart';
 import '../tema/colores.dart';
@@ -20,6 +23,8 @@ class PantallaAjustes extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
+        const DescripcionPantalla(pagina: Pagina.ajustes),
+        const SizedBox(height: 20),
         Tarjeta(
           titulo: 'Asistente Gemini',
           child: Column(
@@ -82,8 +87,29 @@ class PantallaAjustes extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 20),
+        Tarjeta(
+          titulo: 'Ayuda',
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.school_outlined),
+              label: const Text('Volver a ver los tutoriales de cada pantalla'),
+              onPressed: () => _reiniciarTutoriales(context),
+            ),
+          ),
+        ),
       ],
     );
+  }
+
+  Future<void> _reiniciarTutoriales(BuildContext context) async {
+    await context.read<EstadoGuia>().reiniciar();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Listo: al entrar a cada pantalla verás su guía otra vez.')),
+      );
+    }
   }
 
   /// Muestra solo el inicio y el final de la clave: "AIzaS••••••x9Zq"

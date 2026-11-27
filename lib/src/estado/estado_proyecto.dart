@@ -52,9 +52,9 @@ class EstadoProyecto extends ChangeNotifier {
     notifyListeners();
   }
 
-  void agregarVariable() {
-    final numero = datos.cantidadDeVariables + 1;
-    datos.agregarVariable(Variable(nombre: 'VAR$numero'));
+  /// La variable llega ya armada desde el diálogo "Nueva variable".
+  void agregarVariable(Variable variable) {
+    datos.agregarVariable(variable);
     notifyListeners();
   }
 

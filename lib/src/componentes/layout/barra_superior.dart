@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../estado/estado_navegacion.dart';
+import '../guia/tutorial_pantalla.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
 
@@ -11,7 +12,7 @@ const titulosDePagina = {
   Pagina.inicio: 'Inicio',
   Pagina.datos: 'Vista de datos',
   Pagina.variables: 'Vista de variables',
-  Pagina.analisis: 'Analizar',
+  Pagina.analisis: 'Estadísticas',
   Pagina.graficas: 'Gráficas',
   Pagina.resultados: 'Resultados',
   Pagina.ajustes: 'Ajustes',
@@ -43,15 +44,28 @@ class BarraSuperior extends StatelessWidget {
               onPressed: () => Scaffold.of(context).openDrawer(),
             ),
           const SizedBox(width: 8),
-          Text(
-            titulosDePagina[navegacion.paginaActual]!,
-            style: Theme.of(context).textTheme.titleLarge,
+          // El título se recorta con "…" si la pantalla es angosta.
+          Flexible(
+            child: Text(
+              titulosDePagina[navegacion.paginaActual]!,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
           const SizedBox(width: 16),
           if (!mostrarBotonMenu) _EtiquetaArchivo(nombre: proyecto.nombreArchivo),
           const Spacer(),
-          const _BotonGemini(),
-          const SizedBox(width: 8),
+          IconButton(
+            tooltip: 'Ayuda: ¿cómo se usa esta pantalla?',
+            icon: const Icon(Icons.help_outline, color: ColoresUcal.textoSuave),
+            onPressed: () => mostrarTutorial(context, navegacion.paginaActual),
+          ),
+          // En celular ya está el globo flotante; aquí solo en PC.
+          if (!mostrarBotonMenu) ...[
+            const SizedBox(width: 4),
+            const _BotonGemini(),
+            const SizedBox(width: 8),
+          ],
         ],
       ),
     );

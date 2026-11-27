@@ -9,18 +9,36 @@ import '../../tema/colores.dart';
 class _OpcionMenu {
   final Pagina pagina;
   final String texto;
+  final String pista; // mini descripción en gris debajo del nombre
   final IconData icono;
 
-  const _OpcionMenu(this.pagina, this.texto, this.icono);
+  const _OpcionMenu(this.pagina, this.texto, this.pista, this.icono);
 }
 
-const _opciones = [
-  _OpcionMenu(Pagina.inicio, 'Inicio', Icons.dashboard_outlined),
-  _OpcionMenu(Pagina.datos, 'Vista de datos', Icons.grid_on_outlined),
-  _OpcionMenu(Pagina.variables, 'Vista de variables', Icons.view_column_outlined),
-  _OpcionMenu(Pagina.analisis, 'Analizar', Icons.functions),
-  _OpcionMenu(Pagina.graficas, 'Gráficas', Icons.pie_chart_outline),
-  _OpcionMenu(Pagina.resultados, 'Resultados', Icons.insert_chart_outlined),
+/// Una sección del menú con su título. Están numeradas en el orden en que
+/// se usa la app: primero los datos, luego analizar, al final ver resultados.
+class _SeccionMenu {
+  final String titulo;
+  final List<_OpcionMenu> opciones;
+
+  const _SeccionMenu(this.titulo, this.opciones);
+}
+
+const _secciones = [
+  _SeccionMenu('', [
+    _OpcionMenu(Pagina.inicio, 'Inicio', 'resumen y primeros pasos', Icons.dashboard_outlined),
+  ]),
+  _SeccionMenu('1 · TUS DATOS', [
+    _OpcionMenu(Pagina.datos, 'Vista de datos', 'escribe o importa la tabla', Icons.grid_on_outlined),
+    _OpcionMenu(Pagina.variables, 'Vista de variables', 'qué significa cada columna', Icons.view_column_outlined),
+  ]),
+  _SeccionMenu('2 · ANALIZAR', [
+    _OpcionMenu(Pagina.analisis, 'Estadísticas', 'promedios, pruebas t, correlación', Icons.functions),
+    _OpcionMenu(Pagina.graficas, 'Gráficas', 'barras, pastel, histograma…', Icons.pie_chart_outline),
+  ]),
+  _SeccionMenu('3 · VER', [
+    _OpcionMenu(Pagina.resultados, 'Resultados', 'tablas, gráficas y solución', Icons.insert_chart_outlined),
+  ]),
 ];
 
 class BarraLateral extends StatelessWidget {
@@ -34,28 +52,35 @@ class BarraLateral extends StatelessWidget {
     final navegacion = context.watch<EstadoNavegacion>();
 
     return Container(
-      width: 240,
+      width: 250,
       color: ColoresUcal.lateral,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _Logo(),
-            const SizedBox(height: 12),
-            const _TituloSeccion('MENÚ'),
-            for (final opcion in _opciones)
-              _ElementoMenu(
-                opcion: opcion,
-                seleccionado: navegacion.paginaActual == opcion.pagina,
-                alTocar: () => _elegir(context, opcion.pagina),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(top: 10),
+                children: [
+                  for (final seccion in _secciones) ...[
+                    if (seccion.titulo.isNotEmpty) _TituloSeccion(seccion.titulo),
+                    for (final opcion in seccion.opciones)
+                      _ElementoMenu(
+                        opcion: opcion,
+                        seleccionado: navegacion.paginaActual == opcion.pagina,
+                        alTocar: () => _elegir(context, opcion.pagina),
+                      ),
+                  ],
+                ],
               ),
-            const Spacer(),
+            ),
             _ElementoMenu(
-              opcion: const _OpcionMenu(Pagina.ajustes, 'Ajustes', Icons.settings_outlined),
+              opcion: const _OpcionMenu(Pagina.ajustes, 'Ajustes', 'clave de Gemini', Icons.settings_outlined),
               seleccionado: navegacion.paginaActual == Pagina.ajustes,
               alTocar: () => _elegir(context, Pagina.ajustes),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
           ],
         ),
       ),
@@ -152,7 +177,7 @@ class _ElementoMenu extends StatelessWidget {
           hoverColor: ColoresUcal.lateralHover,
           onTap: alTocar,
           child: Container(
-            height: 44,
+            height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
@@ -168,13 +193,24 @@ class _ElementoMenu extends StatelessWidget {
                 Icon(opcion.icono, size: 20, color: seleccionado ? ColoresUcal.primario : color),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    opcion.texto,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: seleccionado ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        opcion.texto,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: seleccionado ? FontWeight.w600 : FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        opcion.pista,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFF6B758A), fontSize: 11),
+                      ),
+                    ],
                   ),
                 ),
               ],

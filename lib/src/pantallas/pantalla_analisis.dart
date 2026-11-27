@@ -1,4 +1,4 @@
-// Pantalla "Analizar": tarjetas con los análisis del catálogo, agrupadas por categoría.
+// Pantalla "Estadísticas": tarjetas con los análisis del catálogo, agrupadas por categoría.
 
 import 'package:backend/backend.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../componentes/analisis/dialogo_analisis.dart';
 import '../componentes/comunes/estado_vacio.dart';
+import '../componentes/guia/descripcion_pantalla.dart';
+import '../componentes/guia/pregunta_de_ejemplo.dart';
 import '../estado/estado_navegacion.dart';
 import '../estado/estado_proyecto.dart';
 import '../tema/colores.dart';
@@ -53,6 +55,8 @@ class PantallaAnalisis extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
+        const DescripcionPantalla(pagina: Pagina.analisis),
+        const SizedBox(height: 22),
         for (final categoria in porCategoria.keys) ...[
           Text(categoria, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
@@ -115,6 +119,8 @@ class _TarjetaAnalisis extends StatelessWidget {
                   analisis.descripcion,
                   style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 13, height: 1.35),
                 ),
+                const SizedBox(height: 10),
+                PreguntaDeEjemplo(pregunta: analisis.ejemplo),
               ],
             ),
           ),
