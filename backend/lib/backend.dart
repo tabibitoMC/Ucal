@@ -1,0 +1,26 @@
+// Puerta de entrada del backend.
+// La interfaz importa solo este archivo: `import 'package:backend/backend.dart';`
+
+// Modelos
+export 'modelos/dataset.dart';
+export 'modelos/resultado.dart';
+export 'modelos/variable.dart';
+
+// Estadística
+export 'estadistica/catalogo.dart';
+export 'estadistica/formato.dart';
+
+// Gráficas
+export 'graficas/histograma.dart';
+
+// Importar archivos
+export 'importar/importar_csv.dart';
+export 'importar/importar_excel.dart';
+
+// Asistente Gemini
+export 'ia/cliente_gemini.dart';
+export 'ia/herramientas.dart';
+export 'ia/modo_autollenado.dart';
+export 'ia/modo_chat.dart';
+export 'ia/modo_consejos.dart';
+export 'ia/modo_revision.dart';

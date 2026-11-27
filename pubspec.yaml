@@ -1,0 +1,29 @@
+name: ucal
+description: "Ucal: programa de estadística tipo SPSS con asistente Gemini, para Windows y Android."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  # El cerebro: estadística, importación e IA (carpeta backend/)
+  backend:
+    path: backend
+
+  provider: ^6.1.5+1               # estado compartido entre pantallas
+  file_picker: ^13.4.1             # elegir archivos para importar
+  flutter_secure_storage: ^11.2.0  # guardar la clave de Gemini de forma segura
+  fl_chart: ^1.1.1                 # gráficas
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

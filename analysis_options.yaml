@@ -1,0 +1,13 @@
+# Reglas del analizador de código.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - windows/**
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Preferimos `if (x != null) x!` antes que `?x` dentro de listas:
+    # es más largo pero se entiende sin conocer esa sintaxis nueva.
+    use_null_aware_elements: false
