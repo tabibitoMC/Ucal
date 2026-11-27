@@ -25,6 +25,9 @@ jobs:
           cache: true
       - name: Instalar dependencias
         run: flutter pub get
+      - name: Instalar dependencias del backend (incluye las de pruebas)
+        working-directory: backend
+        run: dart pub get
       - name: Revisar código
         run: flutter analyze
       - name: Pruebas de la interfaz
