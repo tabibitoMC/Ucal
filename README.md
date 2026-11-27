@@ -6,6 +6,9 @@ que llena datos, aconseja y revisa (pero nunca calcula).
 
 ## Qué hace hoy (v0.1)
 
+- **Guía integrada**: cada pantalla dice arriba para qué sirve, la primera vez que entras
+  aparece un mini tutorial (o con el botón "?"), los campos traen ejemplos en gris
+  (ej: `nota_final`) y el Inicio tiene "Primeros pasos" que marca lo que ya hiciste.
 - **Vista de datos** y **Vista de variables** (tipo, nivel de medida, etiquetas de valor).
 - Importar **CSV** (coma o punto y coma, coma decimal) y **Excel .xlsx**.
 - Análisis: **Descriptivos**, **Frecuencias**, **Prueba t independiente** (con Levene y Welch),
@@ -38,9 +41,11 @@ Ucal/
 │       │   ├── graficas/         # un archivo por tipo de gráfica + estilo y leyenda
 │       │   ├── resultados/       # tablas y solución paso a paso
 │       │   ├── analisis/         # diálogo para elegir variables
-│       │   ├── variables/        # diálogo de etiquetas de valor
+│       │   ├── variables/        # diálogos de nueva variable y etiquetas de valor
+│       │   ├── guia/             # descripción de pantalla, tutorial, pregunta de ejemplo
 │       │   └── asistente/        # globo, panel y los 4 modos
-│       ├── estado/               # proyecto, navegación, asistente, clave segura
+│       ├── estado/               # proyecto, navegación, asistente, guía, clave segura
+│       ├── guia/                 # TODOS los textos de ayuda y tutoriales (textos_guia.dart)
 │       ├── servicios/            # elegir e importar archivos
 │       └── tema/                 # colores y tema
 │

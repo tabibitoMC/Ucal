@@ -27,7 +27,7 @@ class VistaRevision extends StatelessWidget {
         const SizedBox(height: 14),
         if (proyecto.resultados.isEmpty)
           const Text(
-            'Todavía no hay resultados. Ve a "Analizar" y ejecuta un análisis.',
+            'Todavía no hay resultados. Ve a "Estadísticas" o "Gráficas" y crea uno.',
             style: TextStyle(color: ColoresUcal.textoSuave),
           )
         else

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../componentes/comunes/estado_vacio.dart';
+import '../componentes/guia/descripcion_pantalla.dart';
 import '../componentes/resultados/tarjeta_resultado.dart';
 import '../estado/estado_navegacion.dart';
 import '../estado/estado_proyecto.dart';
@@ -28,15 +29,16 @@ class PantallaResultados extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
+    return ListView(
       padding: const EdgeInsets.all(24),
-      itemCount: resultados.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 20),
-      itemBuilder: (context, indice) {
-        // La llave evita que una tarjeta "herede" el estado de otra al borrar.
-        final resultado = resultados[indice];
-        return TarjetaResultado(key: ObjectKey(resultado), resultado: resultado);
-      },
+      children: [
+        const DescripcionPantalla(pagina: Pagina.resultados),
+        for (final resultado in resultados) ...[
+          const SizedBox(height: 20),
+          // La llave evita que una tarjeta "herede" el estado de otra al borrar.
+          TarjetaResultado(key: ObjectKey(resultado), resultado: resultado),
+        ],
+      ],
     );
   }
 }

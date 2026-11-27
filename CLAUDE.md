@@ -8,5 +8,7 @@
   y un test en `backend/test/` comparado contra scipy/R/SPSS.
 - Toda gráfica nueva: datos en `backend/lib/graficas/`, registro en `catalogo_graficas.dart`;
   el dibujo en `lib/src/componentes/graficas/` y su caso en `grafica_resultado.dart`.
+- Los textos de ayuda (descripción de pantalla, tutoriales, explicaciones de tipo/nivel) van en
+  `lib/src/guia/textos_guia.dart`. Toda pantalla nueva necesita su `GuiaPantalla` ahí.
 - Nunca escribir la clave de Gemini en el código ni en archivos del repo.
 - Antes de terminar: `flutter analyze`, `flutter test` y `cd backend && dart test`.

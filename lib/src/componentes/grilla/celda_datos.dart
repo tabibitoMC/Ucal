@@ -13,6 +13,9 @@ import 'grilla_datos.dart';
 
 class CeldaDatos extends StatelessWidget {
   final String texto;
+
+  /// Ejemplo en gris dentro de la celda al editarla (ej: "escribe un número").
+  final String pista;
   final bool editando;
   final bool cursorIA;
   final String textoIA;
@@ -24,6 +27,7 @@ class CeldaDatos extends StatelessWidget {
   const CeldaDatos({
     super.key,
     required this.texto,
+    required this.pista,
     required this.editando,
     required this.cursorIA,
     required this.textoIA,
@@ -36,7 +40,7 @@ class CeldaDatos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (editando) {
-      return _CampoEdicion(textoInicial: texto, alGuardar: alGuardar, alCancelar: alCancelar);
+      return _CampoEdicion(textoInicial: texto, pista: pista, alGuardar: alGuardar, alCancelar: alCancelar);
     }
     if (cursorIA) {
       return _CeldaConCursorIA(texto: textoIA);
@@ -78,11 +82,13 @@ class CeldaDatos extends StatelessWidget {
 /// Campo de texto para editar una celda.
 class _CampoEdicion extends StatefulWidget {
   final String textoInicial;
+  final String pista;
   final ValueChanged<String> alGuardar;
   final VoidCallback alCancelar;
 
   const _CampoEdicion({
     required this.textoInicial,
+    required this.pista,
     required this.alGuardar,
     required this.alCancelar,
   });
@@ -129,7 +135,9 @@ class _CampoEdicionState extends State<_CampoEdicion> {
         controller: _controlador,
         focusNode: _foco,
         style: const TextStyle(fontSize: 13),
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
+          hintText: widget.pista,
+          hintStyle: const TextStyle(fontSize: 12, color: ColoresUcal.textoSuave),
           filled: false,
           border: InputBorder.none,
           focusedBorder: InputBorder.none,
