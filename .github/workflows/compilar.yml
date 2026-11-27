@@ -1,0 +1,98 @@
+# Compila Ucal automáticamente en los servidores de GitHub.
+# Cada vez que se sube un cambio a "main" (o al pulsar "Run workflow"):
+#   1. Pasa las pruebas
+#   2. Compila el .exe en Windows y el .apk en Linux
+#   3. Publica ambos en la sección "Releases" del repo para descargarlos
+
+name: Compilar Ucal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # necesario para crear el Release
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Instalar dependencias
+        run: flutter pub get
+      - name: Revisar código
+        run: flutter analyze
+      - name: Pruebas de la interfaz
+        run: flutter test
+      - name: Pruebas del backend (estadística)
+        working-directory: backend
+        run: dart test
+
+  windows:
+    needs: pruebas
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Compilar .exe
+        run: flutter build windows --release
+      # El .exe necesita sus DLL y la carpeta data/ al lado: se entrega todo en un .zip.
+      - name: Empaquetar en .zip
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Ucal-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ucal-Windows
+          path: Ucal-Windows.zip
+
+  android:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Compilar .apk
+        run: flutter build apk --release
+      - name: Renombrar
+        run: cp build/app/outputs/flutter-apk/app-release.apk Ucal-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ucal-Android
+          path: Ucal-Android.apk
+
+  publicar:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Crear Release con el .exe y el .apk
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Ucal v0.1.${{ github.run_number }}
+          body: |
+            **Windows:** descarga `Ucal-Windows.zip`, descomprímelo y abre `ucal.exe`
+            (no muevas el .exe fuera de su carpeta: necesita los archivos de al lado).
+
+            **Android:** descarga `Ucal-Android.apk` en el celular e instálalo
+            (permite "instalar apps de origen desconocido" si te lo pide).
+          files: |
+            Ucal-Windows.zip
+            Ucal-Android.apk
