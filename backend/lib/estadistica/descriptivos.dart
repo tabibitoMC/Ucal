@@ -116,7 +116,10 @@ Resultado analizarDescriptivos(Dataset datos, int columna) {
     grafica: DatosGrafica(
       tipo: TipoGrafica.histograma,
       titulo: 'Histograma de ${variable.nombreVisible}',
+      tituloEjeX: variable.nombreVisible,
+      tituloEjeY: 'Frecuencia',
       valores: valores,
+      mostrarCurvaNormal: true,
     ),
   );
 }

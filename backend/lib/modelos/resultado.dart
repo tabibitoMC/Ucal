@@ -2,6 +2,10 @@
 // Gracias a eso, la interfaz sabe dibujar cualquier análisis sin conocerlo,
 // y Gemini (modo revisión) puede leer cualquier resultado como texto.
 
+import 'datos_grafica.dart';
+
+export 'datos_grafica.dart';
+
 /// Una tabla de resultados, como las del visor de SPSS.
 class TablaResultado {
   final String titulo;
@@ -36,41 +40,6 @@ class PasoSolucion {
     required this.sustitucion,
     required this.valor,
     this.explicacion = '',
-  });
-}
-
-/// Qué gráfica sugiere el análisis y con qué datos.
-enum TipoGrafica {
-  ninguna,
-  histograma,
-  barras,
-  dispersion,
-  barrasComparativas,
-}
-
-class DatosGrafica {
-  final TipoGrafica tipo;
-  final String titulo;
-
-  /// Para histograma: los valores crudos.
-  final List<double> valores;
-
-  /// Para barras: una etiqueta por barra y su altura.
-  final List<String> etiquetas;
-  final List<double> alturas;
-
-  /// Para dispersión: pares (x, y).
-  final List<double> valoresX;
-  final List<double> valoresY;
-
-  DatosGrafica({
-    required this.tipo,
-    required this.titulo,
-    this.valores = const [],
-    this.etiquetas = const [],
-    this.alturas = const [],
-    this.valoresX = const [],
-    this.valoresY = const [],
   });
 }
 

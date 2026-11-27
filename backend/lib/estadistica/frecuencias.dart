@@ -99,6 +99,8 @@ Resultado analizarFrecuencias(Dataset datos, int columna) {
     grafica: DatosGrafica(
       tipo: TipoGrafica.barras,
       titulo: 'Frecuencias de ${variable.nombreVisible}',
+      tituloEjeX: variable.nombreVisible,
+      tituloEjeY: 'Frecuencia',
       etiquetas: etiquetas,
       alturas: alturas,
     ),

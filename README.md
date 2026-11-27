@@ -10,7 +10,10 @@ que llena datos, aconseja y revisa (pero nunca calcula).
 - Importar **CSV** (coma o punto y coma, coma decimal) y **Excel .xlsx**.
 - Análisis: **Descriptivos**, **Frecuencias**, **Prueba t independiente** (con Levene y Welch),
   **Correlación de Pearson**. Cada uno con tablas, gráfica, interpretación y pasos.
-- Gráficas: histograma, barras, dispersión.
+- **11 tipos de gráficas** (menú "Gráficas", como el generador de SPSS):
+  barras, barras agrupadas, circular, anillo, líneas, histograma con curva normal,
+  diagrama de caja (por grupos y con atípicos), barras de medias, dispersión (con recta
+  de regresión o coloreada por grupos), Q-Q normal y P-P normal.
 - **Asistente Gemini** (globo abajo a la derecha) con 4 modos:
   | Modo | Qué hace |
   |---|---|
@@ -27,12 +30,12 @@ Ucal/
 │   ├── main.dart                 # punto de entrada
 │   └── src/                      ← INTERFAZ (Flutter)
 │       ├── app.dart
-│       ├── pantallas/            # inicio, datos, variables, análisis, resultados, ajustes
+│       ├── pantallas/            # inicio, datos, variables, análisis, gráficas, resultados, ajustes
 │       ├── componentes/
 │       │   ├── layout/           # barra lateral y barra superior
 │       │   ├── comunes/          # tarjetas, estado vacío
 │       │   ├── grilla/           # tabla de datos + cursor de Gemini
-│       │   ├── graficas/         # histograma, barras, dispersión
+│       │   ├── graficas/         # un archivo por tipo de gráfica + estilo y leyenda
 │       │   ├── resultados/       # tablas y solución paso a paso
 │       │   ├── analisis/         # diálogo para elegir variables
 │       │   ├── variables/        # diálogo de etiquetas de valor
@@ -46,7 +49,7 @@ Ucal/
 │   │   ├── modelos/              # Dataset, Variable, Resultado
 │   │   ├── estadistica/          # cada análisis + catálogo
 │   │   ├── distribuciones/       # t, F, chi², normal → p-valores
-│   │   ├── graficas/             # preparar datos de gráficas
+│   │   ├── graficas/             # datos de cada gráfica + catálogo de gráficas
 │   │   ├── importar/             # CSV y Excel
 │   │   └── ia/                   # cliente Gemini, herramientas, 4 modos, prompts
 │   └── test/                     # resultados comparados contra scipy
@@ -97,3 +100,7 @@ puedes cambiar a uno más potente.
 3. Agrega un test en `backend/test/` con valores calculados en scipy, R o SPSS.
 
 La interfaz lo muestra sola: no hay que tocar ninguna pantalla.
+
+Con las gráficas es igual: función en `backend/lib/graficas/`, registro en
+`catalogo_graficas.dart` y, si es un tipo de dibujo nuevo, un widget en
+`lib/src/componentes/graficas/` y una línea en `grafica_resultado.dart`.

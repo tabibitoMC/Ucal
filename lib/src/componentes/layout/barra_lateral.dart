@@ -19,6 +19,7 @@ const _opciones = [
   _OpcionMenu(Pagina.datos, 'Vista de datos', Icons.grid_on_outlined),
   _OpcionMenu(Pagina.variables, 'Vista de variables', Icons.view_column_outlined),
   _OpcionMenu(Pagina.analisis, 'Analizar', Icons.functions),
+  _OpcionMenu(Pagina.graficas, 'Gráficas', Icons.pie_chart_outline),
   _OpcionMenu(Pagina.resultados, 'Resultados', Icons.insert_chart_outlined),
 ];
 

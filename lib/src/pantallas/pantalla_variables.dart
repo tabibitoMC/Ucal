@@ -14,8 +14,8 @@ import '../tema/colores.dart';
 // Ancho de cada columna de la tabla de variables.
 const _anchoNombre = 160.0;
 const _anchoEtiqueta = 220.0;
-const _anchoTipo = 140.0;
-const _anchoNivel = 140.0;
+const _anchoTipo = 150.0;
+const _anchoNivel = 150.0;
 const _anchoValores = 150.0;
 const _anchoAcciones = 50.0;
 // Texto normal (no negrita) dentro de los campos.
@@ -145,6 +145,7 @@ class _FilaVariable extends StatelessWidget {
           _Celda(
             ancho: _anchoTipo,
             child: DropdownButtonFormField<TipoVariable>(
+              isExpanded: true, // si el texto no cabe, se recorta en vez de desbordar
               initialValue: variable.tipo,
               style: _estiloCampo,
               items: const [
@@ -160,6 +161,7 @@ class _FilaVariable extends StatelessWidget {
           _Celda(
             ancho: _anchoNivel,
             child: DropdownButtonFormField<NivelMedida>(
+              isExpanded: true, // si el texto no cabe, se recorta en vez de desbordar
               initialValue: variable.nivel,
               style: _estiloCampo,
               items: const [

@@ -2,7 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
-enum Pagina { inicio, datos, variables, analisis, resultados, ajustes }
+enum Pagina { inicio, datos, variables, analisis, graficas, resultados, ajustes }
 
 class EstadoNavegacion extends ChangeNotifier {
   Pagina paginaActual = Pagina.inicio;

@@ -80,6 +80,14 @@ class EstadoProyecto extends ChangeNotifier {
     return resultado;
   }
 
+  /// Las gráficas también van al visor de resultados, como en SPSS.
+  Resultado generarGraficaNueva(String idGrafica, List<int> columnas) {
+    final resultado = generarGrafica(idGrafica, datos, columnas);
+    resultados.insert(0, resultado);
+    notifyListeners();
+    return resultado;
+  }
+
   void eliminarResultado(Resultado resultado) {
     resultados.remove(resultado);
     notifyListeners();
