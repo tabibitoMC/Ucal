@@ -5,7 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colores.dart';
 
-const radioTarjeta = 14.0;
+const radioTarjeta = 12.0;
+
+/// Nombre de la familia de letra declarada en pubspec.yaml (IBM Plex Sans).
+const fuenteUcal = 'Plex';
+
+/// Cifras del mismo ancho: así las columnas de números quedan alineadas.
+const cifrasTabulares = [FontFeature.tabularFigures()];
 
 ThemeData crearTemaUcal() {
   final esquema = ColorScheme.fromSeed(
@@ -16,13 +22,14 @@ ThemeData crearTemaUcal() {
 
   return ThemeData(
     useMaterial3: true,
+    fontFamily: fuenteUcal,
     colorScheme: esquema,
     scaffoldBackgroundColor: ColoresUcal.fondo,
     dividerColor: ColoresUcal.borde,
 
     textTheme: const TextTheme(
-      headlineSmall: TextStyle(fontWeight: FontWeight.w700, color: ColoresUcal.texto),
-      titleLarge: TextStyle(fontWeight: FontWeight.w700, color: ColoresUcal.texto),
+      headlineSmall: TextStyle(fontWeight: FontWeight.w700, color: ColoresUcal.texto, letterSpacing: -0.4),
+      titleLarge: TextStyle(fontWeight: FontWeight.w600, color: ColoresUcal.texto, letterSpacing: -0.3),
       titleMedium: TextStyle(fontWeight: FontWeight.w600, color: ColoresUcal.texto),
       bodyMedium: TextStyle(color: ColoresUcal.texto),
       bodySmall: TextStyle(color: ColoresUcal.textoSuave),

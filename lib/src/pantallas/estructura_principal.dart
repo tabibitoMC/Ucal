@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import '../componentes/asistente/dialogo_clave_api.dart';
 import '../componentes/asistente/globo_asistente.dart';
 import '../componentes/asistente/panel_asistente.dart';
+import '../componentes/comunes/fondo_cuadriculado.dart';
 import '../componentes/guia/tutorial_pantalla.dart';
 import '../componentes/layout/barra_lateral.dart';
 import '../componentes/layout/barra_superior.dart';
@@ -107,7 +108,14 @@ class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
                 child: Column(
                   children: [
                     BarraSuperior(mostrarBotonMenu: !esEscritorio),
-                    Expanded(child: _pantallaActual(navegacion.paginaActual)),
+                    Expanded(
+                      child: FondoCuadriculado(
+                        child: _CambioDePantalla(
+                          pagina: navegacion.paginaActual,
+                          child: _pantallaActual(navegacion.paginaActual),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -159,5 +167,35 @@ class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
       case Pagina.ajustes:
         return const PantallaAjustes();
     }
+  }
+}
+
+/// Al cambiar de pantalla, la nueva aparece con un fundido corto y sube
+/// unos pocos píxeles: así se nota qué cambió. Si el sistema pide reducir
+/// animaciones, el cambio es instantáneo.
+class _CambioDePantalla extends StatelessWidget {
+  final Pagina pagina;
+  final Widget child;
+
+  const _CambioDePantalla({required this.pagina, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final sinAnimaciones = MediaQuery.of(context).disableAnimations;
+
+    return AnimatedSwitcher(
+      duration: sinAnimaciones ? Duration.zero : const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (hijo, animacion) {
+        final desplazamiento = Tween(begin: const Offset(0, 0.015), end: Offset.zero).animate(animacion);
+        return FadeTransition(
+          opacity: animacion,
+          child: SlideTransition(position: desplazamiento, child: hijo),
+        );
+      },
+      // La clave hace que AnimatedSwitcher sepa que es otra pantalla.
+      child: KeyedSubtree(key: ValueKey(pagina), child: child),
+    );
   }
 }

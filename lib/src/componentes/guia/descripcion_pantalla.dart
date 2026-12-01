@@ -17,25 +17,40 @@ class DescripcionPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final guia = guiasDePantallas[pagina]!;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: ColoresUcal.primarioSuave.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    // Una línea de texto sobre el papel, sin caja: se lee como la nota al
+    // margen de un cuaderno, no como un aviso.
+    final texto = Text(
+      guia.descripcion,
+      style: const TextStyle(fontSize: 14, color: ColoresUcal.textoSuave, height: 1.45),
+    );
+    final botonGuia = TextButton.icon(
+      onPressed: () => mostrarTutorial(context, pagina),
+      icon: const Icon(Icons.help_outline, size: 18),
+      label: const Text('Ver guía'),
+    );
+
+    // En celular el botón va debajo, para que el texto tenga todo el ancho.
+    final esAngosta = MediaQuery.sizeOf(context).width < 600;
+
+    return IntrinsicHeight(
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.info_outline, size: 18, color: ColoresUcal.primarioOscuro),
-          const SizedBox(width: 10),
+          Container(width: 3, color: ColoresUcal.primario),
+          const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              guia.descripcion,
-              style: const TextStyle(fontSize: 13, color: ColoresUcal.textoSuave, height: 1.35),
-            ),
-          ),
-          TextButton(
-            onPressed: () => mostrarTutorial(context, pagina),
-            child: const Text('Ver guía'),
+            child: esAngosta
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [texto, botonGuia],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: texto),
+                      const SizedBox(width: 12),
+                      botonGuia,
+                    ],
+                  ),
           ),
         ],
       ),

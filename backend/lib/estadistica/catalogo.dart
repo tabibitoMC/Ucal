@@ -11,8 +11,12 @@ import 'anova.dart';
 import 'chi_cuadrado.dart';
 import 'correlacion.dart';
 import 'descriptivos.dart';
+import 'descriptivos_por_grupo.dart';
 import 'frecuencias.dart';
+import 'medidas_posicion.dart';
 import 'prueba_t.dart';
+import 'regresion.dart';
+import 'tabla_intervalos.dart';
 
 /// Una variable que el análisis le pide al usuario.
 class EntradaAnalisis {
@@ -59,7 +63,7 @@ const catalogoDeAnalisis = [
     id: 'descriptivos',
     ejemplo: '¿Cuál es la nota promedio del salón y qué tan dispersas están?',
     nombre: 'Descriptivos',
-    descripcion: 'Media, mediana, desviación, cuartiles, asimetría y curtosis.',
+    descripcion: 'Media, mediana, desviación, CV, IC 95 %, cuartiles, asimetría y curtosis.',
     categoria: 'Descriptiva',
     entradas: [
       EntradaAnalisis(
@@ -80,6 +84,41 @@ const catalogoDeAnalisis = [
         nombre: 'Variable',
         ayuda: 'Mejor si es categórica. Ej: carrera, sexo, turno',
       ),
+    ],
+  ),
+  DefinicionAnalisis(
+    id: 'tabla_intervalos',
+    ejemplo: '¿Cómo se reparten las edades en intervalos? (tabla con fi, Fi, hi, Hi)',
+    nombre: 'Tabla por intervalos',
+    descripcion: 'Agrupa una variable numérica con Sturges: Li, Ls, xi, fi, Fi, hi, Hi y %.',
+    categoria: 'Descriptiva',
+    entradas: [
+      EntradaAnalisis(
+        nombre: 'Variable',
+        ayuda: 'Numérica con muchos valores. Ej: edad, tiempo de espera',
+        soloNumericas: true,
+      ),
+    ],
+  ),
+  DefinicionAnalisis(
+    id: 'posicion',
+    ejemplo: '¿Qué edad deja por debajo al 25 % de los estudiantes?',
+    nombre: 'Cuartiles, deciles y percentiles',
+    descripcion: 'Medidas de posición con su interpretación y el cálculo paso a paso.',
+    categoria: 'Descriptiva',
+    entradas: [
+      EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: edad, nota', soloNumericas: true),
+    ],
+  ),
+  DefinicionAnalisis(
+    id: 'descriptivos_grupo',
+    ejemplo: '¿En qué establecimiento los tiempos de espera son más homogéneos?',
+    nombre: 'Descriptivos por grupo (CV)',
+    descripcion: 'Media, desviación y coeficiente de variación de cada grupo.',
+    categoria: 'Descriptiva',
+    entradas: [
+      EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: espera en minutos', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Grupos', ayuda: 'Categórica. Ej: establecimiento, turno'),
     ],
   ),
   DefinicionAnalisis(
@@ -140,6 +179,17 @@ const catalogoDeAnalisis = [
       EntradaAnalisis(nombre: 'Variable Y', ayuda: 'Numérica. Ej: nota', soloNumericas: true),
     ],
   ),
+  DefinicionAnalisis(
+    id: 'regresion',
+    ejemplo: '¿Cuántos usuarios se esperan el día 120?',
+    nombre: 'Regresión lineal simple',
+    descripcion: 'Ecuación ŷ = a + bx, R², ANOVA y prueba de los coeficientes.',
+    categoria: 'Relaciones',
+    entradas: [
+      EntradaAnalisis(nombre: 'Variable X (predictora)', ayuda: 'Numérica. Ej: horas de estudio', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Variable Y (a predecir)', ayuda: 'Numérica. Ej: nota', soloNumericas: true),
+    ],
+  ),
 ];
 
 /// Ejecuta un análisis del catálogo con las columnas elegidas por el usuario.
@@ -147,6 +197,14 @@ Resultado ejecutarAnalisis(String id, Dataset datos, List<int> columnas) {
   switch (id) {
     case 'descriptivos':
       return analizarDescriptivos(datos, columnas[0]);
+    case 'tabla_intervalos':
+      return analizarTablaPorIntervalos(datos, columnas[0]);
+    case 'posicion':
+      return analizarMedidasDePosicion(datos, columnas[0]);
+    case 'descriptivos_grupo':
+      return analizarDescriptivosPorGrupo(datos, columnas[0], columnas[1]);
+    case 'regresion':
+      return regresionLinealSimple(datos, columnas[0], columnas[1]);
     case 'frecuencias':
       return analizarFrecuencias(datos, columnas[0]);
     case 'prueba_t':

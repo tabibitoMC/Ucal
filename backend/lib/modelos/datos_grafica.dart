@@ -74,6 +74,10 @@ class DatosGrafica {
   final List<String> etiquetas;
   final List<double> alturas;
 
+  /// Barras: si es true, se dibujan pegadas y de un solo color, como un
+  /// histograma (se usa para la tabla por intervalos).
+  final bool barrasJuntas;
+
   /// Barras agrupadas: una serie por color (las etiquetas van en el eje X).
   final List<SerieGrafica> series;
 
@@ -99,6 +103,7 @@ class DatosGrafica {
     this.mostrarCurvaNormal = false,
     this.etiquetas = const [],
     this.alturas = const [],
+    this.barrasJuntas = false,
     this.series = const [],
     this.valoresX = const [],
     this.valoresY = const [],

@@ -138,11 +138,10 @@ class _GrupoDeBotones extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          titulo.toUpperCase(),
+          titulo,
           style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
             color: ColoresUcal.textoSuave,
           ),
         ),

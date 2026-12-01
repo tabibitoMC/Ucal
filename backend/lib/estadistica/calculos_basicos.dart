@@ -143,3 +143,26 @@ double calcularCurtosis(List<double> valores) {
   final parteB = 3 * (n - 1) * (n - 1) / ((n - 2) * (n - 3));
   return parteA - parteB;
 }
+
+/// Media recortada al 5 % (como "Explorar" de SPSS).
+/// Quita el 5 % de los datos más bajos y el 5 % de los más altos; si el 5 %
+/// no es un número entero de casos, el caso del borde cuenta solo en parte.
+double calcularMediaRecortada(List<double> valores, {double proporcion = 0.05}) {
+  final ordenados = [...valores]..sort();
+  final n = ordenados.length;
+  final aQuitar = n * proporcion;
+  final enteros = aQuitar.floor();
+  final fraccion = aQuitar - enteros;
+
+  // Los dos casos del borde pesan (1 - fracción).
+  var suma = (1 - fraccion) * (ordenados[enteros] + ordenados[n - enteros - 1]);
+  for (var i = enteros + 1; i < n - enteros - 1; i++) {
+    suma += ordenados[i];
+  }
+  return suma / (n * (1 - 2 * proporcion));
+}
+
+/// Coeficiente de variación en porcentaje: CV = s / x̄ · 100
+double calcularCoeficienteDeVariacion(List<double> valores) {
+  return calcularDesviacion(valores) / calcularMedia(valores) * 100;
+}

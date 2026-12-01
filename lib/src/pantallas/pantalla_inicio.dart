@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../componentes/comunes/tarjeta.dart';
-import '../componentes/comunes/tarjeta_indicador.dart';
+import '../componentes/comunes/ficha_resumen.dart';
 import '../componentes/graficas/histograma.dart';
 import '../componentes/guia/descripcion_pantalla.dart';
 import '../estado/estado_asistente.dart';
@@ -69,54 +69,13 @@ class _FilaDeIndicadores extends StatelessWidget {
     final vacias = datos.contarCeldasVacias();
     final porcentajeCompleto = totalCeldas == 0 ? 0 : (totalCeldas - vacias) / totalCeldas * 100;
 
-    final indicadores = [
-      TarjetaIndicador(
-        titulo: 'Casos',
-        valor: '${datos.cantidadDeFilas}',
-        detalle: 'filas',
-        icono: Icons.people_outline,
-        color: ColoresUcal.primario,
-      ),
-      TarjetaIndicador(
-        titulo: 'Variables',
-        valor: '${datos.cantidadDeVariables}',
-        detalle: 'columnas',
-        icono: Icons.view_column_outlined,
-        color: ColoresUcal.azul,
-      ),
-      TarjetaIndicador(
-        titulo: 'Completos',
-        valor: '${porcentajeCompleto.toStringAsFixed(0)} %',
-        detalle: '$vacias vacías',
-        icono: Icons.donut_large,
-        color: ColoresUcal.verde,
-      ),
-      TarjetaIndicador(
-        titulo: 'Análisis',
-        valor: '${proyecto.resultados.length}',
-        detalle: 'resultados',
-        icono: Icons.insert_chart_outlined,
-        color: ColoresUcal.violeta,
-      ),
-    ];
-
-    // Se acomodan solos: 4 por fila en PC y 2 en celular.
-    return LayoutBuilder(
-      builder: (context, limites) {
-        var porFila = 4;
-        if (limites.maxWidth < 1000) {
-          porFila = 2;
-        }
-        final ancho = (limites.maxWidth - (porFila - 1) * 16) / porFila;
-
-        return Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            for (final indicador in indicadores) SizedBox(width: ancho, child: indicador),
-          ],
-        );
-      },
+    return FichaResumen(
+      datos: [
+        DatoDeFicha('${datos.cantidadDeFilas}', 'casos (filas)'),
+        DatoDeFicha('${datos.cantidadDeVariables}', 'variables (columnas)'),
+        DatoDeFicha('${porcentajeCompleto.toStringAsFixed(0)} %', 'completo, $vacias celdas vacías'),
+        DatoDeFicha('${proyecto.resultados.length}', 'resultados calculados'),
+      ],
     );
   }
 }
@@ -276,7 +235,7 @@ class _Paso extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Wrap: si no entra en una línea, la etiqueta "AHORA" baja.
+                  // Wrap: si no entra en una línea, la etiqueta "ahora" baja.
                   Wrap(
                     spacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -286,12 +245,12 @@ class _Paso extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                           decoration: BoxDecoration(
-                            color: ColoresUcal.primarioSuave,
-                            borderRadius: BorderRadius.circular(6),
+                            color: ColoresUcal.resaltador,
+                            borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
-                            'AHORA',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: ColoresUcal.primarioOscuro),
+                            'ahora',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColoresUcal.lateral),
                           ),
                         ),
                     ],

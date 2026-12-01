@@ -1,5 +1,5 @@
 // Pantalla "Gráficas" (como el "Generador de gráficos" de SPSS):
-// tarjetas con cada tipo de gráfica, agrupadas por categoría.
+// el índice de tipos de gráfica, agrupados por categoría.
 
 import 'package:backend/backend.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,11 +8,9 @@ import 'package:provider/provider.dart';
 import '../componentes/analisis/dialogo_analisis.dart';
 import '../componentes/comunes/estado_vacio.dart';
 import '../componentes/guia/descripcion_pantalla.dart';
-import '../componentes/guia/pregunta_de_ejemplo.dart';
+import '../componentes/analisis/indice_catalogo.dart';
 import '../estado/estado_navegacion.dart';
 import '../estado/estado_proyecto.dart';
-import '../tema/colores.dart';
-import '../tema/tema_ucal.dart';
 
 const _iconosPorGrafica = {
   'barras': Icons.bar_chart,
@@ -26,12 +24,8 @@ const _iconosPorGrafica = {
   'dispersion': Icons.scatter_plot_outlined,
   'qq': Icons.trending_up,
   'pp': Icons.timeline,
-};
-
-const _coloresPorCategoria = {
-  'Categorías': ColoresUcal.primario,
-  'Distribución': ColoresUcal.violeta,
-  'Relación y normalidad': ColoresUcal.ambar,
+  'poligono': Icons.multiline_chart,
+  'ojiva': Icons.ssid_chart,
 };
 
 class PantallaGraficas extends StatelessWidget {
@@ -53,88 +47,17 @@ class PantallaGraficas extends StatelessWidget {
       );
     }
 
-    // Agrupamos por categoría, en el orden del catálogo.
-    final porCategoria = <String, List<DefinicionAnalisis>>{};
-    for (final grafica in catalogoDeGraficas) {
-      porCategoria.putIfAbsent(grafica.categoria, () => []);
-      porCategoria[grafica.categoria]!.add(grafica);
-    }
-
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(28, 24, 28, 96),
       children: [
         const DescripcionPantalla(pagina: Pagina.graficas),
-        const SizedBox(height: 22),
-        for (final categoria in porCategoria.keys) ...[
-          Text(categoria, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              for (final grafica in porCategoria[categoria]!)
-                _TarjetaGrafica(
-                  grafica: grafica,
-                  color: _coloresPorCategoria[categoria] ?? ColoresUcal.primario,
-                ),
-            ],
-          ),
-          const SizedBox(height: 26),
-        ],
-      ],
-    );
-  }
-}
-
-class _TarjetaGrafica extends StatelessWidget {
-  final DefinicionAnalisis grafica;
-  final Color color;
-
-  const _TarjetaGrafica({required this.grafica, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 220,
-      child: Material(
-        color: ColoresUcal.tarjeta,
-        borderRadius: BorderRadius.circular(radioTarjeta),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(radioTarjeta),
-          onTap: () => mostrarDialogoAnalisis(context, grafica, esGrafica: true),
-          child: Container(
-            height: 205,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radioTarjeta),
-              border: Border.all(color: ColoresUcal.borde),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(_iconosPorGrafica[grafica.id] ?? Icons.insert_chart_outlined, color: color),
-                ),
-                const SizedBox(height: 12),
-                Text(grafica.nombre, style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text(
-                  grafica.descripcion,
-                  style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 12.5, height: 1.35),
-                ),
-                const Spacer(),
-                PreguntaDeEjemplo(pregunta: grafica.ejemplo),
-              ],
-            ),
-          ),
+        const SizedBox(height: 24),
+        IndiceCatalogo(
+          catalogo: catalogoDeGraficas,
+          iconos: _iconosPorGrafica,
+          alElegir: (definicion) => mostrarDialogoAnalisis(context, definicion, esGrafica: true),
         ),
-      ),
+      ],
     );
   }
 }

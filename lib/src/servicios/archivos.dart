@@ -47,9 +47,10 @@ Future<ArchivoElegido?> elegirCualquierArchivo() async {
 
 /// Importación directa, sin IA. Devuelve los datos y avisos de lo que se hizo
 /// (filas de título saltadas, columnas vacías quitadas, etc.).
-ResultadoImportacion importarSinIA(ArchivoElegido archivo) {
+/// [hoja] solo aplica a Excel: qué hoja importar (null = la primera con datos).
+ResultadoImportacion importarSinIA(ArchivoElegido archivo, {String? hoja}) {
   if (archivo.extension == 'xlsx') {
-    return importarExcel(archivo.bytes);
+    return importarExcel(archivo.bytes, hoja: hoja);
   }
   return importarCsv(decodificarTexto(archivo.bytes));
 }

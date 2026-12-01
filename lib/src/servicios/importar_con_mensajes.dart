@@ -24,9 +24,21 @@ Future<void> importarArchivoConMensajes(BuildContext context) async {
     return;
   }
 
+  // Un Excel puede traer varios casos, uno por hoja: preguntamos cuál.
+  String? hoja;
+  if (archivo.extension == 'xlsx') {
+    final hojas = _hojasDelExcel(archivo);
+    if (hojas.length > 1) {
+      hoja = await _elegirHoja(context, archivo.nombre, hojas);
+      if (hoja == null || !context.mounted) {
+        return;
+      }
+    }
+  }
+
   ResultadoImportacion resultado;
   try {
-    resultado = importarSinIA(archivo);
+    resultado = importarSinIA(archivo, hoja: hoja);
     if (resultado.datos.estaVacio) {
       throw const FormatException('El archivo no tiene datos.');
     }
@@ -43,6 +55,44 @@ Future<void> importarArchivoConMensajes(BuildContext context) async {
   if (context.mounted) {
     await _mostrarResumen(context, resultado);
   }
+}
+
+List<String> _hojasDelExcel(ArchivoElegido archivo) {
+  try {
+    return hojasConDatos(archivo.bytes);
+  } catch (_) {
+    return []; // si el archivo está dañado, el error se muestra al importar
+  }
+}
+
+/// Ventana para elegir la hoja. Devuelve null si el usuario cancela.
+Future<String?> _elegirHoja(BuildContext context, String nombreArchivo, List<String> hojas) {
+  return showDialog<String>(
+    context: context,
+    builder: (contextoDialogo) => SimpleDialog(
+      title: const Text('¿Qué hoja quieres importar?'),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(
+            '"$nombreArchivo" tiene ${hojas.length} hojas con datos. Ucal trabaja con una tabla a la vez.',
+            style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 13),
+          ),
+        ),
+        for (final hoja in hojas)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(contextoDialogo).pop(hoja),
+            child: Row(
+              children: [
+                const Icon(Icons.table_chart_outlined, size: 18, color: ColoresUcal.primario),
+                const SizedBox(width: 12),
+                Text(hoja, style: const TextStyle(fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// Ventana con lo que se importó y los avisos (si los hay).

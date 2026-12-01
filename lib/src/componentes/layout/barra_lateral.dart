@@ -1,4 +1,8 @@
-// Barra lateral oscura con el logo y el menú de pantallas.
+// Barra lateral color tinta con el logo y el menú.
+//
+// El menú se dibuja como un "riel" de 3 pasos unidos por una línea
+// (Tus datos -> Analizar -> Ver), porque así se usa la app: el usuario ve
+// en qué paso está. La pantalla actual se marca con color de resaltador.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,35 +13,39 @@ import '../../tema/colores.dart';
 class _OpcionMenu {
   final Pagina pagina;
   final String texto;
-  final String pista; // mini descripción en gris debajo del nombre
-  final IconData icono;
+  final String pista; // mini descripción debajo del nombre
 
-  const _OpcionMenu(this.pagina, this.texto, this.pista, this.icono);
+  const _OpcionMenu(this.pagina, this.texto, this.pista);
 }
 
-/// Una sección del menú con su título. Están numeradas en el orden en que
-/// se usa la app: primero los datos, luego analizar, al final ver resultados.
-class _SeccionMenu {
+/// Un paso del riel, con sus pantallas.
+class _PasoMenu {
   final String titulo;
   final List<_OpcionMenu> opciones;
 
-  const _SeccionMenu(this.titulo, this.opciones);
+  const _PasoMenu(this.titulo, this.opciones);
+
+  bool contiene(Pagina pagina) {
+    for (final opcion in opciones) {
+      if (opcion.pagina == pagina) {
+        return true;
+      }
+    }
+    return false;
+  }
 }
 
-const _secciones = [
-  _SeccionMenu('', [
-    _OpcionMenu(Pagina.inicio, 'Inicio', 'resumen y primeros pasos', Icons.dashboard_outlined),
+const _pasos = [
+  _PasoMenu('Tus datos', [
+    _OpcionMenu(Pagina.datos, 'Vista de datos', 'escribe o importa la tabla'),
+    _OpcionMenu(Pagina.variables, 'Vista de variables', 'qué significa cada columna'),
   ]),
-  _SeccionMenu('1 · TUS DATOS', [
-    _OpcionMenu(Pagina.datos, 'Vista de datos', 'escribe o importa la tabla', Icons.grid_on_outlined),
-    _OpcionMenu(Pagina.variables, 'Vista de variables', 'qué significa cada columna', Icons.view_column_outlined),
+  _PasoMenu('Analizar', [
+    _OpcionMenu(Pagina.analisis, 'Estadísticas', 'tablas, medidas y pruebas'),
+    _OpcionMenu(Pagina.graficas, 'Gráficas', 'barras, histograma, ojiva…'),
   ]),
-  _SeccionMenu('2 · ANALIZAR', [
-    _OpcionMenu(Pagina.analisis, 'Estadísticas', 'promedios, prueba t, ANOVA, chi²', Icons.functions),
-    _OpcionMenu(Pagina.graficas, 'Gráficas', 'barras, pastel, histograma…', Icons.pie_chart_outline),
-  ]),
-  _SeccionMenu('3 · VER', [
-    _OpcionMenu(Pagina.resultados, 'Resultados', 'tablas, gráficas y solución', Icons.insert_chart_outlined),
+  _PasoMenu('Ver', [
+    _OpcionMenu(Pagina.resultados, 'Resultados', 'tablas, gráficas y solución'),
   ]),
 ];
 
@@ -49,7 +57,7 @@ class BarraLateral extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final navegacion = context.watch<EstadoNavegacion>();
+    final actual = context.watch<EstadoNavegacion>().paginaActual;
 
     return Container(
       width: 250,
@@ -61,26 +69,35 @@ class BarraLateral extends StatelessWidget {
             const _Logo(),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
                 children: [
-                  for (final seccion in _secciones) ...[
-                    if (seccion.titulo.isNotEmpty) _TituloSeccion(seccion.titulo),
-                    for (final opcion in seccion.opciones)
-                      _ElementoMenu(
-                        opcion: opcion,
-                        seleccionado: navegacion.paginaActual == opcion.pagina,
-                        alTocar: () => _elegir(context, opcion.pagina),
-                      ),
-                  ],
+                  _OpcionSuelta(
+                    texto: 'Inicio',
+                    icono: Icons.home_outlined,
+                    seleccionada: actual == Pagina.inicio,
+                    alTocar: () => _elegir(context, Pagina.inicio),
+                  ),
+                  const SizedBox(height: 18),
+                  for (var i = 0; i < _pasos.length; i++)
+                    _PasoDelRiel(
+                      numero: i + 1,
+                      paso: _pasos[i],
+                      esUltimo: i == _pasos.length - 1,
+                      actual: actual,
+                      alElegir: (pagina) => _elegir(context, pagina),
+                    ),
                 ],
               ),
             ),
-            _ElementoMenu(
-              opcion: const _OpcionMenu(Pagina.ajustes, 'Ajustes', 'clave de Gemini', Icons.settings_outlined),
-              seleccionado: navegacion.paginaActual == Pagina.ajustes,
-              alTocar: () => _elegir(context, Pagina.ajustes),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: _OpcionSuelta(
+                texto: 'Ajustes',
+                icono: Icons.tune,
+                seleccionada: actual == Pagina.ajustes,
+                alTocar: () => _elegir(context, Pagina.ajustes),
+              ),
             ),
-            const SizedBox(height: 12),
           ],
         ),
       ),
@@ -100,29 +117,21 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      color: ColoresUcal.primario,
-      child: const Row(
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(24, 22, 20, 22),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Icon(Icons.query_stats, color: Colors.white),
+          _MarcaUcal(),
           SizedBox(width: 10),
           Text(
             'Ucal',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
-            ),
-          ),
-          SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              'Estadística',
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
+              fontSize: 24,
+              height: 1,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
             ),
           ),
         ],
@@ -131,90 +140,244 @@ class _Logo extends StatelessWidget {
   }
 }
 
-class _TituloSeccion extends StatelessWidget {
-  final String texto;
-  const _TituloSeccion(this.texto);
+/// La marca: tres barras de histograma subiendo, en color resaltador.
+class _MarcaUcal extends StatelessWidget {
+  const _MarcaUcal();
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 8, 20, 8),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final alto in const [9.0, 15.0, 22.0])
+          Container(
+            width: 6,
+            height: alto,
+            margin: const EdgeInsets.only(right: 2),
+            decoration: BoxDecoration(
+              color: ColoresUcal.resaltador,
+              borderRadius: BorderRadius.circular(1.5),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Un paso del riel: el círculo con su número, la línea que baja hasta el
+/// siguiente paso y las pantallas de ese paso.
+class _PasoDelRiel extends StatelessWidget {
+  final int numero;
+  final _PasoMenu paso;
+  final bool esUltimo;
+  final Pagina actual;
+  final ValueChanged<Pagina> alElegir;
+
+  const _PasoDelRiel({
+    required this.numero,
+    required this.paso,
+    required this.esUltimo,
+    required this.actual,
+    required this.alElegir,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final activo = paso.contiene(actual);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Columna izquierda: círculo y línea.
+          SizedBox(
+            width: 26,
+            child: Column(
+              children: [
+                _CirculoDelPaso(numero: numero, activo: activo),
+                if (!esUltimo)
+                  Expanded(
+                    child: Container(width: 1.5, color: ColoresUcal.lateralHover),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          // Columna derecha: título y pantallas.
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: esUltimo ? 0 : 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 26,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        paso.titulo,
+                        style: TextStyle(
+                          color: activo ? Colors.white : ColoresUcal.lateralTextoSuave,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final opcion in paso.opciones)
+                    _OpcionDelPaso(
+                      opcion: opcion,
+                      seleccionada: opcion.pagina == actual,
+                      alTocar: () => alElegir(opcion.pagina),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CirculoDelPaso extends StatelessWidget {
+  final int numero;
+  final bool activo;
+
+  const _CirculoDelPaso({required this.numero, required this.activo});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      width: 26,
+      height: 26,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: activo ? ColoresUcal.resaltador : ColoresUcal.lateral,
+        border: Border.all(
+          color: activo ? ColoresUcal.resaltador : ColoresUcal.lateralTextoSuave,
+          width: 1.5,
+        ),
+      ),
       child: Text(
-        texto,
-        style: const TextStyle(
-          color: Color(0xFF5E687C),
-          fontSize: 11,
+        '$numero',
+        style: TextStyle(
+          fontSize: 12,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.2,
+          color: activo ? ColoresUcal.lateral : ColoresUcal.lateralTextoSuave,
         ),
       ),
     );
   }
 }
 
-class _ElementoMenu extends StatelessWidget {
+/// Una pantalla dentro de un paso. La elegida se "resalta" como con plumón.
+class _OpcionDelPaso extends StatelessWidget {
   final _OpcionMenu opcion;
-  final bool seleccionado;
+  final bool seleccionada;
   final VoidCallback alTocar;
 
-  const _ElementoMenu({
+  const _OpcionDelPaso({
     required this.opcion,
-    required this.seleccionado,
+    required this.seleccionada,
     required this.alTocar,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = seleccionado ? Colors.white : ColoresUcal.lateralTexto;
+    final colorTexto = seleccionada ? ColoresUcal.lateral : ColoresUcal.lateralTexto;
+    final colorPista = seleccionada
+        ? ColoresUcal.lateral.withValues(alpha: 0.7)
+        : ColoresUcal.lateralTextoSuave;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: seleccionado ? ColoresUcal.lateralHover : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(6),
           hoverColor: ColoresUcal.lateralHover,
           onTap: alTocar,
-          child: Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border(
-                left: BorderSide(
-                  color: seleccionado ? ColoresUcal.primario : Colors.transparent,
-                  width: 3,
-                ),
-              ),
+              color: seleccionada ? ColoresUcal.resaltador : Colors.transparent,
+              borderRadius: BorderRadius.circular(6),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(opcion.icono, size: 20, color: seleccionado ? ColoresUcal.primario : color),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        opcion.texto,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: color,
-                          fontWeight: seleccionado ? FontWeight.w600 : FontWeight.w500,
-                        ),
-                      ),
-                      Text(
-                        opcion.pista,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF6B758A), fontSize: 11),
-                      ),
-                    ],
+                Text(
+                  opcion.texto,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colorTexto,
+                    fontWeight: seleccionada ? FontWeight.w600 : FontWeight.w500,
                   ),
+                ),
+                Text(
+                  opcion.pista,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: colorPista, fontSize: 11.5),
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Inicio y Ajustes: fuera del riel porque no son pasos.
+class _OpcionSuelta extends StatelessWidget {
+  final String texto;
+  final IconData icono;
+  final bool seleccionada;
+  final VoidCallback alTocar;
+
+  const _OpcionSuelta({
+    required this.texto,
+    required this.icono,
+    required this.seleccionada,
+    required this.alTocar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = seleccionada ? ColoresUcal.lateral : ColoresUcal.lateralTexto;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        hoverColor: ColoresUcal.lateralHover,
+        onTap: alTocar,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: seleccionada ? ColoresUcal.resaltador : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Row(
+            children: [
+              SizedBox(width: 26, child: Icon(icono, size: 19, color: color)),
+              const SizedBox(width: 10),
+              Text(
+                texto,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: seleccionada ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ),
