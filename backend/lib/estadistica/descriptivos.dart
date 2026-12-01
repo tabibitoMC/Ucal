@@ -1,5 +1,6 @@
 // Análisis descriptivo de una variable numérica (como "Explorar" en SPSS).
 
+import '../distribuciones/distribuciones.dart';
 import '../modelos/dataset.dart';
 import '../modelos/resultado.dart';
 import 'calculos_basicos.dart';
@@ -36,6 +37,11 @@ Resultado analizarDescriptivos(Dataset datos, int columna) {
   final q3 = calcularPercentil(valores, 75);
   final asimetria = calcularAsimetria(valores);
   final curtosis = calcularCurtosis(valores);
+  final mediaRecortada = calcularMediaRecortada(valores);
+  final cv = calcularCoeficienteDeVariacion(valores);
+  final tCritico = valorCriticoT((n - 1).toDouble());
+  final limiteInferior = media - tCritico * errorEstandar;
+  final limiteSuperior = media + tCritico * errorEstandar;
 
   // Paso 2: armar la tabla.
   final tabla = TablaResultado(
@@ -46,10 +52,14 @@ Resultado analizarDescriptivos(Dataset datos, int columna) {
       ['N perdidos', '$perdidos'],
       ['Media', formatear(media)],
       ['Error estándar de la media', formatear(errorEstandar)],
+      ['IC 95 % de la media: límite inferior', formatear(limiteInferior)],
+      ['IC 95 % de la media: límite superior', formatear(limiteSuperior)],
+      ['Media recortada al 5 %', formatear(mediaRecortada)],
       ['Mediana', formatear(mediana)],
       ['Moda', _textoModas(modas)],
       ['Desviación estándar', formatear(desviacion)],
       ['Varianza', formatear(varianza)],
+      ['Coeficiente de variación', '${formatear(cv, decimales: 2)} %'],
       ['Asimetría', formatear(asimetria)],
       ['Curtosis', formatear(curtosis)],
       ['Mínimo', formatearValor(minimo)],
@@ -57,6 +67,7 @@ Resultado analizarDescriptivos(Dataset datos, int columna) {
       ['Rango', formatearValor(maximo - minimo)],
       ['Cuartil 1 (P25)', formatear(q1)],
       ['Cuartil 3 (P75)', formatear(q3)],
+      ['Rango intercuartílico', formatear(q3 - q1)],
     ],
   );
 
@@ -90,6 +101,20 @@ Resultado analizarDescriptivos(Dataset datos, int columna) {
       sustitucion: 'EE = ${formatear(desviacion)} / √$n',
       valor: formatear(errorEstandar),
     ),
+    PasoSolucion(
+      titulo: 'Coeficiente de variación',
+      formula: 'CV = s / x̄ · 100 %',
+      sustitucion: 'CV = ${formatear(desviacion)} / ${formatear(media)} · 100',
+      valor: '${formatear(cv, decimales: 2)} %',
+      explicacion: 'Dispersión relativa a la media. Sirve para comparar grupos.',
+    ),
+    PasoSolucion(
+      titulo: 'Intervalo de confianza al 95 %',
+      formula: 'x̄ ± t(0.975; n-1) · EE',
+      sustitucion: '${formatear(media)} ± ${formatear(tCritico)} · ${formatear(errorEstandar)}',
+      valor: '[${formatear(limiteInferior)} ; ${formatear(limiteSuperior)}]',
+      explicacion: 'Rango donde probablemente está la media de toda la población.',
+    ),
   ];
 
   // Paso 4: advertencias e interpretación.
@@ -105,7 +130,7 @@ Resultado analizarDescriptivos(Dataset datos, int columna) {
       'La ${variable.nombreVisible} tiene una media de ${formatear(media, decimales: 2)} '
       'con una desviación estándar de ${formatear(desviacion, decimales: 2)}. '
       'El 50 % central de los datos está entre ${formatear(q1, decimales: 2)} '
-      'y ${formatear(q3, decimales: 2)}.';
+      'y ${formatear(q3, decimales: 2)}. ${describirCoeficienteDeVariacion(cv)}';
 
   return Resultado(
     titulo: titulo,

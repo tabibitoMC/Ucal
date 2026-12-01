@@ -4,6 +4,7 @@ import 'package:backend/backend.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../tema/colores.dart';
+import '../../tema/tema_ucal.dart';
 
 class VistaTablaResultado extends StatelessWidget {
   final TablaResultado tabla;
@@ -36,7 +37,7 @@ class VistaTablaResultado extends StatelessWidget {
                 fontSize: 12.5,
                 color: ColoresUcal.texto,
               ),
-              dataTextStyle: const TextStyle(fontSize: 13, color: ColoresUcal.texto),
+              dataTextStyle: const TextStyle(fontSize: 13, color: ColoresUcal.texto, fontFeatures: cifrasTabulares),
               columnSpacing: 28,
               columns: [
                 for (final encabezado in tabla.encabezados) DataColumn(label: Text(encabezado)),

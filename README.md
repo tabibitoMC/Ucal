@@ -15,10 +15,16 @@ que llena datos, aconseja y revisa (pero nunca calcula).
   si hay encabezados y te dice qué hizo.
 - **Guardar y abrir proyectos** (`.ucal`), **exportar a CSV** y **copiar resultados** para pegar
   en Excel/Word. Atajos Ctrl+S / Ctrl+O.
-- Análisis: **Descriptivos**, **Frecuencias**, **Prueba t independiente** (con Levene y Welch),
-  **ANOVA de un factor** (con Levene, η² y Bonferroni), **Correlación de Pearson** y
-  **Tabla cruzada con Chi-cuadrado** (con V de Cramer). Cada uno con tablas, gráfica, interpretación y pasos.
-- **11 tipos de gráficas** (menú "Gráficas", como el generador de SPSS):
+- Análisis: **Descriptivos** (con CV, IC 95 % y media recortada), **Frecuencias**,
+  **Tabla por intervalos** (Sturges, Li, Ls, xi, fi, Fi, hi, Hi y medidas de datos agrupados),
+  **Cuartiles, deciles y percentiles**, **Descriptivos por grupo** (comparar con el CV),
+  **Prueba t independiente** (con Levene y Welch), **ANOVA de un factor** (con Levene, η² y Bonferroni),
+  **Correlación de Pearson**, **Regresión lineal simple** y **Tabla cruzada con Chi-cuadrado**
+  (con V de Cramer). Cada uno con tablas, gráfica, interpretación y pasos.
+- Los análisis de datos agrupados siguen el método que se enseña en el curso de Estadística
+  Descriptiva y se probaron con los datos reales del curso (`backend/test/curso_test.dart`).
+- Excel con varias hojas: Ucal pregunta cuál importar.
+- **13 tipos de gráficas** (incluye polígono de frecuencias y ojiva) (menú "Gráficas", como el generador de SPSS):
   barras, barras agrupadas, circular, anillo, líneas, histograma con curva normal,
   diagrama de caja (por grupos y con atípicos), barras de medias, dispersión (con recta
   de regresión o coloreada por grupos), Q-Q normal y P-P normal.

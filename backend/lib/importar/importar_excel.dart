@@ -2,7 +2,7 @@
 //
 // Hay dos formas de usarlo:
 //   1. importarExcel()       -> lectura directa, sin IA. Busca la tabla dentro
-//                               de la primera hoja que tenga datos.
+//                               de la hoja elegida (o la primera con datos).
 //   2. excelComoTextoParaIA() -> convierte TODAS las hojas y celdas a texto,
 //                               incluidas las notas sueltas, para que Gemini
 //                               entienda el contexto (modo autollenado).
@@ -10,36 +10,52 @@
 import 'detectar_tabla.dart';
 import 'lector_xlsx.dart';
 
-ResultadoImportacion importarExcel(List<int> bytes) {
+/// Los nombres de las hojas que tienen algo escrito, en orden.
+/// La interfaz los usa para preguntar qué hoja importar.
+List<String> hojasConDatos(List<int> bytes) {
+  final nombres = <String>[];
+  for (final hoja in leerXlsx(bytes)) {
+    if (!hoja.estaVacia) {
+      nombres.add(hoja.nombre);
+    }
+  }
+  return nombres;
+}
+
+/// Importa la hoja llamada [hoja], o la primera con datos si no se indica.
+ResultadoImportacion importarExcel(List<int> bytes, {String? hoja}) {
   final hojas = leerXlsx(bytes);
 
-  // Usamos la primera hoja que tenga algo escrito.
   HojaExcel? hojaElegida;
-  for (final hoja in hojas) {
-    if (!hoja.estaVacia) {
-      hojaElegida = hoja;
+  for (final candidata in hojas) {
+    if (candidata.estaVacia) {
+      continue;
+    }
+    if (hoja == null || candidata.nombre == hoja) {
+      hojaElegida = candidata;
       break;
     }
   }
 
   if (hojaElegida == null) {
-    throw const FormatException('El archivo de Excel no tiene datos.');
+    throw FormatException(
+      hoja == null ? 'El archivo de Excel no tiene datos.' : 'No se encontró la hoja "$hoja".',
+    );
   }
 
   final resultado = construirDatasetDesdeTabla(hojaElegida.filas, nombresConLetras: true);
 
   // Si hay más hojas con datos, avisamos cuál se usó.
-  var hojasConDatos = 0;
-  for (final hoja in hojas) {
-    if (!hoja.estaVacia) {
-      hojasConDatos++;
+  var cantidadConDatos = 0;
+  for (final candidata in hojas) {
+    if (!candidata.estaVacia) {
+      cantidadConDatos++;
     }
   }
-  if (hojasConDatos > 1) {
+  if (cantidadConDatos > 1) {
     resultado.avisos.insert(
       0,
-      'El archivo tiene $hojasConDatos hojas con datos; se importó "${hojaElegida.nombre}". '
-      'Para otra hoja, usa "Autollenar con Gemini" e indícale cuál.',
+      'El archivo tiene $cantidadConDatos hojas con datos; se importó "${hojaElegida.nombre}".',
     );
   }
 

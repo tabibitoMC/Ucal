@@ -30,7 +30,7 @@ class PantallaResultados extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 110), // abajo: espacio para el globo de Gemini
       children: [
         const DescripcionPantalla(pagina: Pagina.resultados),
         for (final resultado in resultados) ...[

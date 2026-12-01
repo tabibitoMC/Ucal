@@ -129,7 +129,7 @@ const guiasDePantallas = {
   ),
 
   Pagina.analisis: GuiaPantalla(
-    descripcion: 'Elige qué quieres calcular. Cada tarjeta trae una pregunta de ejemplo '
+    descripcion: 'Elige qué quieres calcular. Cada opción trae una pregunta de ejemplo '
         'para que sepas cuándo usarla.',
     pasos: [
       PasoGuia(
@@ -144,7 +144,7 @@ const guiasDePantallas = {
       PasoGuia(
         Icons.checklist,
         'Luego eliges las variables',
-        'Al tocar una tarjeta se abre una ventana que te pide las variables. '
+        'Al tocar una opción se abre una ventana que te pide las variables. '
             'Solo te muestra las que sirven para ese análisis.',
       ),
       PasoGuia(
@@ -182,7 +182,7 @@ const guiasDePantallas = {
 
   Pagina.resultados: GuiaPantalla(
     descripcion: 'Aquí aparece todo lo que calculas, lo más nuevo arriba. '
-        'Lee la interpretación en el recuadro celeste.',
+        'Lee la interpretación en el recuadro verde.',
     pasos: [
       PasoGuia(
         Icons.table_chart_outlined,
@@ -190,7 +190,7 @@ const guiasDePantallas = {
         '1. Los avisos amarillos (si hay): cosas a tener en cuenta.\n'
             '2. Las tablas: los números.\n'
             '3. La gráfica.\n'
-            '4. El recuadro celeste: qué significa todo en palabras.',
+            '4. El recuadro verde: qué significa todo en palabras.',
       ),
       PasoGuia(
         Icons.school_outlined,

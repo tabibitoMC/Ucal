@@ -32,6 +32,7 @@ class GraficaResultado extends StatelessWidget {
         return GraficaBarras(
           etiquetas: datos.etiquetas,
           alturas: datos.alturas,
+          juntas: datos.barrasJuntas,
           tituloEjeX: datos.tituloEjeX,
           tituloEjeY: datos.tituloEjeY,
         );

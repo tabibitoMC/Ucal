@@ -7,6 +7,7 @@ import '../estadistica/catalogo.dart';
 import '../modelos/dataset.dart';
 import '../modelos/resultado.dart';
 import 'graficas_categoricas.dart';
+import 'graficas_intervalos.dart';
 import 'graficas_normalidad.dart';
 import 'graficas_numericas.dart';
 import 'graficas_relacion.dart';
@@ -67,6 +68,22 @@ const catalogoDeGraficas = [
     descripcion: 'Forma de la distribución, con la curva normal encima.',
     categoria: 'Distribución',
     entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true)],
+  ),
+  DefinicionAnalisis(
+    id: 'poligono',
+    ejemplo: '¿Cómo es la forma de la distribución de las edades?',
+    nombre: 'Polígono de frecuencias',
+    descripcion: 'Une las marcas de clase de cada intervalo (datos agrupados).',
+    categoria: 'Distribución',
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: edad, espera', soloNumericas: true)],
+  ),
+  DefinicionAnalisis(
+    id: 'ojiva',
+    ejemplo: '¿Qué porcentaje esperó menos de 30 minutos?',
+    nombre: 'Ojiva',
+    descripcion: 'Frecuencia acumulada (Hi %) en cada límite superior.',
+    categoria: 'Distribución',
+    entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: edad, espera', soloNumericas: true)],
   ),
   DefinicionAnalisis(
     id: 'caja',
@@ -138,6 +155,10 @@ Resultado generarGrafica(String id, Dataset datos, List<int> columnas) {
       return graficaDeCategorias(datos, columnas[0], TipoGrafica.lineas);
     case 'histograma':
       return graficaHistograma(datos, columnas[0]);
+    case 'poligono':
+      return graficaPoligono(datos, columnas[0]);
+    case 'ojiva':
+      return graficaOjiva(datos, columnas[0]);
     case 'caja':
       return graficaCaja(datos, columnas[0], columnas[1]);
     case 'medias':
