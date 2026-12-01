@@ -2,6 +2,7 @@
 // advertencias y la solución paso a paso (desplegable).
 
 import 'package:backend/backend.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -73,6 +74,11 @@ class _Botones extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        IconButton(
+          tooltip: 'Copiar tablas (para pegar en Excel o Word)',
+          icon: const Icon(Icons.copy_outlined, size: 20, color: ColoresUcal.textoSuave),
+          onPressed: () => _copiar(context),
+        ),
         TextButton.icon(
           icon: const Icon(Icons.fact_check_outlined, size: 18),
           label: const Text('Revisar con Gemini'),
@@ -84,6 +90,16 @@ class _Botones extends StatelessWidget {
           onPressed: () => context.read<EstadoProyecto>().eliminarResultado(resultado),
         ),
       ],
+    );
+  }
+
+  /// Copia las tablas separadas por tabulaciones: al pegar en Excel o Word
+  /// cada número cae en su propia celda.
+  Future<void> _copiar(BuildContext context) async {
+    final mensajero = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: resultadoComoTextoParaPegar(resultado)));
+    mensajero.showSnackBar(
+      const SnackBar(content: Text('Tablas copiadas. Pégalas en Excel o Word con Ctrl+V.')),
     );
   }
 

@@ -10,9 +10,14 @@ que llena datos, aconseja y revisa (pero nunca calcula).
   aparece un mini tutorial (o con el botón "?"), los campos traen ejemplos en gris
   (ej: `nota_final`) y el Inicio tiene "Primeros pasos" que marca lo que ya hiciste.
 - **Vista de datos** y **Vista de variables** (tipo, nivel de medida, etiquetas de valor).
-- Importar **CSV** (coma o punto y coma, coma decimal) y **Excel .xlsx**.
+- Importar **CSV** (coma, punto y coma o tabulación) y **Excel .xlsx** con un lector propio que
+  entiende archivos "reales": salta títulos y notas de arriba, quita columnas vacías, detecta
+  si hay encabezados y te dice qué hizo.
+- **Guardar y abrir proyectos** (`.ucal`), **exportar a CSV** y **copiar resultados** para pegar
+  en Excel/Word. Atajos Ctrl+S / Ctrl+O.
 - Análisis: **Descriptivos**, **Frecuencias**, **Prueba t independiente** (con Levene y Welch),
-  **Correlación de Pearson**. Cada uno con tablas, gráfica, interpretación y pasos.
+  **ANOVA de un factor** (con Levene, η² y Bonferroni), **Correlación de Pearson** y
+  **Tabla cruzada con Chi-cuadrado** (con V de Cramer). Cada uno con tablas, gráfica, interpretación y pasos.
 - **11 tipos de gráficas** (menú "Gráficas", como el generador de SPSS):
   barras, barras agrupadas, circular, anillo, líneas, histograma con curva normal,
   diagrama de caja (por grupos y con atípicos), barras de medias, dispersión (con recta
@@ -55,7 +60,8 @@ Ucal/
 │   │   ├── estadistica/          # cada análisis + catálogo
 │   │   ├── distribuciones/       # t, F, chi², normal → p-valores
 │   │   ├── graficas/             # datos de cada gráfica + catálogo de gráficas
-│   │   ├── importar/             # CSV y Excel
+│   │   ├── importar/             # lector de Excel propio, CSV y detección de la tabla
+│   │   ├── proyecto/             # guardar/abrir .ucal y exportar
 │   │   └── ia/                   # cliente Gemini, herramientas, 4 modos, prompts
 │   └── test/                     # resultados comparados contra scipy
 │

@@ -18,6 +18,8 @@ const _iconosPorAnalisis = {
   'frecuencias': Icons.bar_chart,
   'prueba_t': Icons.compare_arrows,
   'correlacion': Icons.scatter_plot_outlined,
+  'anova': Icons.stacked_bar_chart,
+  'chi_cuadrado': Icons.grid_view,
 };
 
 const _coloresPorCategoria = {

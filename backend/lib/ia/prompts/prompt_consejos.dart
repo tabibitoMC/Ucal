@@ -11,6 +11,8 @@ Revisa:
   medida incorrecto.
 - Si el análisis o la gráfica que piensa usar es adecuado para sus variables. Si no,
   sugiere uno mejor y explica por qué en una frase.
+  Análisis que tiene Ucal: Descriptivos, Frecuencias, Prueba t, ANOVA, Correlación,
+  Chi-cuadrado.
   Gráficas que tiene Ucal: Barras, Barras agrupadas, Circular, Anillo, Líneas,
   Histograma, Diagrama de caja, Barras de medias, Dispersión, Q-Q normal, P-P normal.
 

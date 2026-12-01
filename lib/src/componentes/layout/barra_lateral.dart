@@ -33,7 +33,7 @@ const _secciones = [
     _OpcionMenu(Pagina.variables, 'Vista de variables', 'qué significa cada columna', Icons.view_column_outlined),
   ]),
   _SeccionMenu('2 · ANALIZAR', [
-    _OpcionMenu(Pagina.analisis, 'Estadísticas', 'promedios, pruebas t, correlación', Icons.functions),
+    _OpcionMenu(Pagina.analisis, 'Estadísticas', 'promedios, prueba t, ANOVA, chi²', Icons.functions),
     _OpcionMenu(Pagina.graficas, 'Gráficas', 'barras, pastel, histograma…', Icons.pie_chart_outline),
   ]),
   _SeccionMenu('3 · VER', [

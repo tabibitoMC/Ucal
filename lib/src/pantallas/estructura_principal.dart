@@ -5,6 +5,7 @@
 // abre a la derecha. En celular la barra lateral es un menú deslizable y el
 // panel de Gemini ocupa toda la pantalla.
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -17,6 +18,7 @@ import '../componentes/layout/barra_superior.dart';
 import '../estado/estado_asistente.dart';
 import '../estado/estado_guia.dart';
 import '../estado/estado_navegacion.dart';
+import '../servicios/archivo_de_proyecto.dart';
 import '../tema/colores.dart';
 import 'pantalla_ajustes.dart';
 import 'pantalla_analisis.dart';
@@ -94,7 +96,7 @@ class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
     _revisarCambioDePantalla(navegacion.paginaActual);
     final esEscritorio = MediaQuery.sizeOf(context).width >= _anchoMinimoEscritorio;
 
-    return Scaffold(
+    final pantalla = Scaffold(
       drawer: esEscritorio ? null : const Drawer(child: BarraLateral(cerrarAlElegir: true)),
       body: Stack(
         children: [
@@ -128,6 +130,15 @@ class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
             const Positioned(right: 24, bottom: 24, child: GloboAsistente()),
         ],
       ),
+    );
+
+    // Atajos de teclado en PC: Ctrl+S guarda, Ctrl+O abre.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): () => guardarProyecto(context),
+        const SingleActivator(LogicalKeyboardKey.keyO, control: true): () => abrirProyecto(context),
+      },
+      child: Focus(autofocus: true, child: pantalla),
     );
   }
 

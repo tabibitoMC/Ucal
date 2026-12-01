@@ -27,7 +27,7 @@ void main() {
 
     final contexto = tester.element(find.byType(Scaffold).first);
     final proyecto = contexto.read<EstadoProyecto>();
-    proyecto.reemplazarDatos(importarCsv('nota\n12\n15\n14\n18\n11\n'), 'prueba.csv');
+    proyecto.reemplazarDatos(importarCsv('nota\n12\n15\n14\n18\n11\n').datos, 'prueba.csv');
 
     proyecto.ejecutar('descriptivos', [0]);
     contexto.read<EstadoNavegacion>().irA(Pagina.resultados);

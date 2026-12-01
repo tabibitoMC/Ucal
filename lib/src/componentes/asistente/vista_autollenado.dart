@@ -8,6 +8,7 @@ import '../../estado/estado_asistente.dart';
 import '../../estado/estado_navegacion.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../servicios/archivos.dart';
+import '../../servicios/confirmar.dart';
 import '../../tema/colores.dart';
 
 class VistaAutollenado extends StatefulWidget {
@@ -82,6 +83,12 @@ class _VistaAutollenadoState extends State<VistaAutollenado> {
     final asistente = context.read<EstadoAsistente>();
     final proyecto = context.read<EstadoProyecto>();
     final navegacion = context.read<EstadoNavegacion>();
+
+    // Gemini arma la tabla desde cero: si ya hay datos, preguntamos antes.
+    final seguir = await confirmarReemplazarDatos(context, 'Gemini va a crear la tabla desde cero con tu archivo.');
+    if (!seguir) {
+      return;
+    }
 
     final archivo = await elegirArchivo(extensionesParaIA);
     if (archivo == null) {

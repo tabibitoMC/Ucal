@@ -7,6 +7,8 @@
 import '../modelos/dataset.dart';
 import '../modelos/resultado.dart';
 import '../modelos/variable.dart';
+import 'anova.dart';
+import 'chi_cuadrado.dart';
 import 'correlacion.dart';
 import 'descriptivos.dart';
 import 'frecuencias.dart';
@@ -99,6 +101,35 @@ const catalogoDeAnalisis = [
     ],
   ),
   DefinicionAnalisis(
+    id: 'anova',
+    ejemplo: '¿La nota es distinta entre Sistemas, Industrial y Civil?',
+    nombre: 'ANOVA de un factor',
+    descripcion: 'Compara la media de 3 o más grupos (con Levene y Bonferroni).',
+    categoria: 'Comparar medias',
+    entradas: [
+      EntradaAnalisis(
+        nombre: 'Variable dependiente',
+        ayuda: 'Lo que comparas (numérica). Ej: nota',
+        soloNumericas: true,
+      ),
+      EntradaAnalisis(
+        nombre: 'Factor (grupos)',
+        ayuda: 'Variable con los grupos. Ej: carrera, turno',
+      ),
+    ],
+  ),
+  DefinicionAnalisis(
+    id: 'chi_cuadrado',
+    ejemplo: '¿La carrera que eligen depende del sexo?',
+    nombre: 'Tabla cruzada y Chi-cuadrado',
+    descripcion: '¿Dos variables categóricas están relacionadas? Incluye V de Cramer.',
+    categoria: 'Relaciones',
+    entradas: [
+      EntradaAnalisis(nombre: 'Filas', ayuda: 'Categórica. Ej: carrera'),
+      EntradaAnalisis(nombre: 'Columnas', ayuda: 'Categórica. Ej: sexo'),
+    ],
+  ),
+  DefinicionAnalisis(
     id: 'correlacion',
     ejemplo: '¿A más horas de estudio, mejor nota?',
     nombre: 'Correlación de Pearson',
@@ -122,6 +153,10 @@ Resultado ejecutarAnalisis(String id, Dataset datos, List<int> columnas) {
       return pruebaTIndependiente(datos, columnas[0], columnas[1]);
     case 'correlacion':
       return correlacionPearson(datos, columnas[0], columnas[1]);
+    case 'anova':
+      return anovaUnFactor(datos, columnas[0], columnas[1]);
+    case 'chi_cuadrado':
+      return chiCuadrado(datos, columnas[0], columnas[1]);
     default:
       throw ArgumentError('Análisis desconocido: $id');
   }

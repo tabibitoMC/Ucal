@@ -16,8 +16,13 @@ export 'graficas/graficas_numericas.dart' show sinVariable;
 export 'graficas/histograma.dart';
 
 // Importar archivos
+export 'importar/detectar_tabla.dart' show ResultadoImportacion, nombreDeVariableValido;
 export 'importar/importar_csv.dart';
 export 'importar/importar_excel.dart';
+
+// Guardar, abrir y exportar
+export 'proyecto/archivo_proyecto.dart';
+export 'proyecto/exportar.dart';
 
 // Asistente Gemini
 export 'ia/cliente_gemini.dart';

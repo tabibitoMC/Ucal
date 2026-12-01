@@ -14,6 +14,7 @@ import '../modelos/dataset.dart';
 import '../modelos/resultado.dart';
 import 'calculos_basicos.dart';
 import 'formato.dart';
+import 'levene.dart';
 
 /// Los datos de un grupo ya separados.
 class _Grupo {
@@ -60,7 +61,7 @@ Resultado pruebaTIndependiente(Dataset datos, int columnaPrueba, int columnaGrup
   }
 
   // Paso 2: prueba de Levene (¿las varianzas son parecidas?).
-  final levene = _pruebaLevene(a.valores, b.valores);
+  final levene = pruebaLevene([a.valores, b.valores]);
 
   // Paso 3: t con varianzas iguales.
   final glIguales = (a.n + b.n - 2).toDouble();
@@ -240,54 +241,4 @@ List<_Grupo> _separarEnGrupos(Dataset datos, int columnaPrueba, int columnaGrupo
     grupos.add(_Grupo(nombre, valores));
   });
   return grupos;
-}
-
-/// Resultado de la prueba de Levene.
-class _Levene {
-  final double f;
-  final double pValor;
-
-  _Levene(this.f, this.pValor);
-}
-
-/// Prueba de Levene (basada en la media, igual que SPSS).
-/// Idea: si las varianzas son iguales, las distancias de cada dato a la media
-/// de su grupo deberían ser parecidas en ambos grupos. Se hace un ANOVA
-/// sobre esas distancias.
-_Levene _pruebaLevene(List<double> grupoA, List<double> grupoB) {
-  final distanciasA = _distanciasALaMedia(grupoA);
-  final distanciasB = _distanciasALaMedia(grupoB);
-  final todas = [...distanciasA, ...distanciasB];
-
-  final mediaGeneral = calcularMedia(todas);
-  final mediaA = calcularMedia(distanciasA);
-  final mediaB = calcularMedia(distanciasB);
-
-  // Variación ENTRE grupos.
-  final entreGrupos = distanciasA.length * pow(mediaA - mediaGeneral, 2) +
-      distanciasB.length * pow(mediaB - mediaGeneral, 2);
-
-  // Variación DENTRO de los grupos.
-  final dentroGrupos =
-      calcularSumaDeCuadrados(distanciasA) + calcularSumaDeCuadrados(distanciasB);
-
-  final glEntre = 1.0;
-  final glDentro = (todas.length - 2).toDouble();
-
-  if (dentroGrupos == 0) {
-    return _Levene(0, 1);
-  }
-
-  final f = (entreGrupos / glEntre) / (dentroGrupos / glDentro);
-  return _Levene(f, pValorF(f, glEntre, glDentro));
-}
-
-List<double> _distanciasALaMedia(List<double> valores) {
-  final media = calcularMedia(valores);
-  final distancias = <double>[];
-
-  for (final valor in valores) {
-    distancias.add((valor - media).abs());
-  }
-  return distancias;
 }
