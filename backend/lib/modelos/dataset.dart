@@ -113,6 +113,23 @@ class Dataset {
     return valores;
   }
 
+  /// Las filas donde AMBAS columnas tienen número, como dos listas paralelas
+  /// (x[i] e y[i] son del mismo caso). Lo usan correlación y regresión.
+  ({List<double> x, List<double> y}) paresDeNumeros(int columnaX, int columnaY) {
+    final x = <double>[];
+    final y = <double>[];
+
+    for (final fila in filas) {
+      final valorX = convertirANumero(fila[columnaX]);
+      final valorY = convertirANumero(fila[columnaY]);
+      if (valorX != null && valorY != null) {
+        x.add(valorX);
+        y.add(valorY);
+      }
+    }
+    return (x: x, y: y);
+  }
+
   /// Cuenta cuántas celdas de toda la tabla están vacías.
   int contarCeldasVacias() {
     var vacias = 0;

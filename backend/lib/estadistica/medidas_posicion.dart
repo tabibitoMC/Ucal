@@ -26,31 +26,9 @@ Resultado analizarMedidasDePosicion(Dataset datos, int columna) {
 
   final n = valores.length;
 
-  // Paso 1: cuartiles (Q1, Q2 = mediana, Q3) con su interpretación.
-  final filasCuartiles = <List<String>>[];
-  for (var q = 1; q <= 3; q++) {
-    final valor = calcularPercentil(valores, q * 25);
-    filasCuartiles.add([
-      'Q$q',
-      'P${q * 25}',
-      formatear((n + 1) * q / 4, decimales: 2),
-      formatear(valor),
-      'El ${q * 25} % tiene $nombre ≤ ${formatear(valor, decimales: 2)}',
-    ]);
-  }
-
-  // Paso 2: deciles D1 a D9.
-  final filasDeciles = <List<String>>[];
-  for (var dec = 1; dec <= 9; dec++) {
-    final valor = calcularPercentil(valores, dec * 10);
-    filasDeciles.add([
-      'D$dec',
-      'P${dec * 10}',
-      formatear((n + 1) * dec / 10, decimales: 2),
-      formatear(valor),
-      'El ${dec * 10} % tiene $nombre ≤ ${formatear(valor, decimales: 2)}',
-    ]);
-  }
+  // Paso 1 y 2: cuartiles (dividen en 4 partes) y deciles (en 10 partes).
+  final filasCuartiles = _filasDeCuantiles(valores, nombre, letra: 'Q', partes: 4);
+  final filasDeciles = _filasDeCuantiles(valores, nombre, letra: 'D', partes: 10);
 
   // Paso 3: percentiles habituales (como la tabla de SPSS).
   final filasPercentiles = <List<String>>[];
@@ -110,6 +88,31 @@ Resultado analizarMedidasDePosicion(Dataset datos, int columna) {
       alturas: [for (var dec = 1; dec <= 9; dec++) calcularPercentil(valores, dec * 10)],
     ),
   );
+}
+
+/// Una fila por cada punto de corte: Q1..Q3 si [partes] = 4, D1..D9 si es 10.
+/// El k-ésimo corte es el percentil k·100/partes.
+List<List<String>> _filasDeCuantiles(
+  List<double> valores,
+  String nombre, {
+  required String letra,
+  required int partes,
+}) {
+  final n = valores.length;
+  final filas = <List<String>>[];
+
+  for (var k = 1; k < partes; k++) {
+    final percentil = k * 100 / partes;
+    final valor = calcularPercentil(valores, percentil);
+    filas.add([
+      '$letra$k',
+      'P${formatearCorto(percentil)}',
+      formatear((n + 1) * k / partes, decimales: 2),
+      formatear(valor),
+      'El ${formatearCorto(percentil)} % tiene $nombre ≤ ${formatear(valor, decimales: 2)}',
+    ]);
+  }
+  return filas;
 }
 
 /// El cálculo del Q1 explicado paso a paso (los demás se hacen igual).

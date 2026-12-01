@@ -2,6 +2,8 @@
 // hoja dividida en columnas, como el encabezado de una ficha de datos.
 // En pantallas angostas se acomoda en 2 columnas.
 
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../tema/colores.dart';
@@ -31,7 +33,7 @@ class FichaResumen extends StatelessWidget {
           if (inicio > 0) {
             filas.add(const Divider(height: 1, color: ColoresUcal.borde));
           }
-          final fin = inicio + porFila > datos.length ? datos.length : inicio + porFila;
+          final fin = min(inicio + porFila, datos.length);
           filas.add(_FilaDeFicha(datos: datos.sublist(inicio, fin)));
         }
 

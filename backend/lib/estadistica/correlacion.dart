@@ -19,18 +19,9 @@ Resultado correlacionPearson(Dataset datos, int columnaX, int columnaY) {
   final titulo = 'Correlación: ${variableX.nombreVisible} y ${variableY.nombreVisible}';
 
   // Paso 1: tomar solo las filas donde AMBAS variables tienen número.
-  final valoresX = <double>[];
-  final valoresY = <double>[];
-
-  for (final fila in datos.filas) {
-    final x = convertirANumero(fila[columnaX]);
-    final y = convertirANumero(fila[columnaY]);
-
-    if (x != null && y != null) {
-      valoresX.add(x);
-      valoresY.add(y);
-    }
-  }
+  final pares = datos.paresDeNumeros(columnaX, columnaY);
+  final valoresX = pares.x;
+  final valoresY = pares.y;
 
   final n = valoresX.length;
   if (n < 3) {
@@ -45,10 +36,7 @@ Resultado correlacionPearson(Dataset datos, int columnaX, int columnaY) {
   final mediaX = calcularMedia(valoresX);
   final mediaY = calcularMedia(valoresY);
 
-  var sumaProductos = 0.0;
-  for (var i = 0; i < n; i++) {
-    sumaProductos += (valoresX[i] - mediaX) * (valoresY[i] - mediaY);
-  }
+  final sumaProductos = calcularSumaDeProductos(valoresX, valoresY);
   final sumaCuadradosX = calcularSumaDeCuadrados(valoresX);
   final sumaCuadradosY = calcularSumaDeCuadrados(valoresY);
 

@@ -17,16 +17,9 @@ Resultado regresionLinealSimple(Dataset datos, int columnaX, int columnaY) {
   final titulo = 'Regresión lineal: $nombreY según $nombreX';
 
   // Paso 1: solo filas con ambos valores.
-  final xs = <double>[];
-  final ys = <double>[];
-  for (final fila in datos.filas) {
-    final x = convertirANumero(fila[columnaX]);
-    final y = convertirANumero(fila[columnaY]);
-    if (x != null && y != null) {
-      xs.add(x);
-      ys.add(y);
-    }
-  }
+  final pares = datos.paresDeNumeros(columnaX, columnaY);
+  final xs = pares.x;
+  final ys = pares.y;
 
   final n = xs.length;
   if (n < 3) {
@@ -49,10 +42,7 @@ Resultado regresionLinealSimple(Dataset datos, int columnaX, int columnaY) {
     );
   }
 
-  var sxy = 0.0;
-  for (var i = 0; i < n; i++) {
-    sxy += (xs[i] - mediaX) * (ys[i] - mediaY);
-  }
+  final sxy = calcularSumaDeProductos(xs, ys);
 
   // Paso 2: pendiente e intercepto por mínimos cuadrados.
   final b = sxy / sxx;
