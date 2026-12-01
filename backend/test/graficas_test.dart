@@ -61,7 +61,7 @@ void main() {
   });
 
   test('barras agrupadas cuentan cada combinación', () {
-    final datos = importarCsv('carrera,sexo\nA,1\nA,2\nA,1\nB,2\n');
+    final datos = importarCsv('carrera,sexo\nA,1\nA,2\nA,1\nB,2\n').datos;
     final resultado = generarGrafica('barras_agrupadas', datos, [0, 1]);
     final series = resultado.grafica!.series;
 
@@ -73,7 +73,7 @@ void main() {
   test('todas las gráficas del catálogo se generan sin errores', () {
     final datos = importarCsv(
       'nota,horas,turno\n15,9,1\n12,8,2\n17,12,1\n14,8.4,2\n11,7.6,1\n18,12.8,2\n13,9,1\n',
-    );
+    ).datos;
 
     for (final definicion in catalogoDeGraficas) {
       // Numéricas: nota (0) y horas (1). Las demás: turno (2).

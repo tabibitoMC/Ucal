@@ -160,15 +160,7 @@ class _FilaVariable extends StatelessWidget {
           ),
           _Celda(
             ancho: _anchoNombre,
-            child: TextFormField(
-              initialValue: variable.nombre,
-              style: _estiloCampo,
-              decoration: const InputDecoration(hintText: 'ej: nota_final'),
-              onChanged: (texto) {
-                variable.nombre = texto.trim();
-                proyecto.avisarCambioDeVariable();
-              },
-            ),
+            child: _CampoNombre(variable: variable),
           ),
           _Celda(
             ancho: _anchoEtiqueta,
@@ -242,11 +234,36 @@ class _FilaVariable extends StatelessWidget {
           IconButton(
             tooltip: 'Eliminar variable',
             icon: const Icon(Icons.delete_outline, color: ColoresUcal.textoSuave),
-            onPressed: () => proyecto.eliminarVariable(columna),
+            onPressed: () => _confirmarEliminar(context, proyecto),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmarEliminar(BuildContext context, EstadoProyecto proyecto) async {
+    final llenas = proyecto.datos.columnaComoTexto(columna).length;
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (contextoDialogo) => AlertDialog(
+        title: Text('¿Eliminar "${variable.nombre}"?'),
+        content: Text('Se borrará la columna completa, con sus $llenas datos. No se puede deshacer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(contextoDialogo).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: ColoresUcal.coral),
+            onPressed: () => Navigator.of(contextoDialogo).pop(true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmado == true) {
+      proyecto.eliminarVariable(columna);
+    }
   }
 }
 
@@ -287,5 +304,53 @@ class _OpcionNivel extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Campo para cambiar el nombre de una variable, con validación:
+/// no vacío, sin repetir y sin espacios (se cambian por "_").
+class _CampoNombre extends StatefulWidget {
+  final Variable variable;
+  const _CampoNombre({required this.variable});
+
+  @override
+  State<_CampoNombre> createState() => _CampoNombreState();
+}
+
+class _CampoNombreState extends State<_CampoNombre> {
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      initialValue: widget.variable.nombre,
+      style: _estiloCampo,
+      decoration: InputDecoration(hintText: 'ej: nota_final', errorText: _error),
+      onChanged: _alCambiar,
+    );
+  }
+
+  void _alCambiar(String texto) {
+    final proyecto = context.read<EstadoProyecto>();
+    final nombre = texto.trim().replaceAll(' ', '_');
+
+    String? error;
+    if (nombre.isEmpty) {
+      error = 'No puede quedar vacío';
+    } else {
+      final posicion = proyecto.datos.indiceDeVariable(nombre);
+      final esOtraVariable = posicion != -1 && proyecto.datos.variables[posicion] != widget.variable;
+      if (esOtraVariable) {
+        error = 'Ya existe';
+      }
+    }
+
+    setState(() => _error = error);
+
+    // Solo se aplica si es válido; mientras tanto la variable conserva su nombre.
+    if (error == null) {
+      widget.variable.nombre = nombre;
+      proyecto.avisarCambioDeVariable();
+    }
   }
 }

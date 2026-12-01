@@ -51,6 +51,13 @@ const guiasDePantallas = {
             'desde un Excel, PDF o foto, revisar tus datos y explicarte los resultados.',
       ),
       PasoGuia(
+        Icons.save_outlined,
+        'Guarda tu trabajo',
+        'Arriba, junto al título, está el menú Archivo: guardar y abrir proyectos (.ucal), '
+            'importar Excel/CSV y exportar tus datos. En PC también funcionan Ctrl+S y Ctrl+O.\n'
+            'Si dice "• sin guardar", tienes cambios que se perderían al cerrar.',
+      ),
+      PasoGuia(
         Icons.help_outline,
         '¿Te perdiste?',
         'Cada pantalla tiene arriba una frase que dice para qué sirve. Y el botón "?" '
@@ -81,7 +88,9 @@ const guiasDePantallas = {
         Icons.keyboard_return,
         'Escribir es como en Excel',
         'Toca una celda, escribe y presiona Enter: se guarda y baja a la siguiente fila. '
-            'Para decimales puedes usar punto o coma (15.5 o 15,5).',
+            'Si tocas otra celda también se guarda; Escape cancela.\n'
+            'Para decimales puedes usar punto o coma (15.5 o 15,5).\n'
+            'Toca el número de una fila para insertar o eliminar filas.',
       ),
       PasoGuia(
         Icons.tag,
@@ -128,7 +137,9 @@ const guiasDePantallas = {
         'Elige según tu pregunta',
         '• "¿Cómo son mis datos?": Descriptivos o Frecuencias.\n'
             '• "¿Hay diferencia entre 2 grupos?": Prueba t.\n'
-            '• "¿Una variable sube cuando la otra sube?": Correlación.',
+            '• "¿Y entre 3 o más grupos?": ANOVA.\n'
+            '• "¿Una variable sube cuando la otra sube?": Correlación.\n'
+            '• "¿Dos categorías están relacionadas?" (ej: carrera y sexo): Chi-cuadrado.',
       ),
       PasoGuia(
         Icons.checklist,

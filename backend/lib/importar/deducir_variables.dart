@@ -1,45 +1,8 @@
-// A partir de una tabla de texto (venga de CSV o de Excel), arma el Dataset
-// y adivina el tipo y nivel de cada variable.
+// Adivina el tipo (número o texto) y el nivel de medida de cada variable
+// mirando los datos que tiene.
 
 import '../modelos/dataset.dart';
 import '../modelos/variable.dart';
-
-Dataset construirDatasetDesdeTabla(List<List<String>> tabla) {
-  final datos = Dataset();
-  final tablaLimpia = _quitarFilasVacias(tabla);
-
-  if (tablaLimpia.isEmpty) {
-    return datos;
-  }
-
-  // La primera fila son los nombres de las variables.
-  final encabezados = tablaLimpia.first;
-  final cantidadColumnas = encabezados.length;
-
-  for (var columna = 0; columna < cantidadColumnas; columna++) {
-    final nombre = _nombreValido(encabezados[columna], columna);
-    datos.agregarVariable(Variable(nombre: nombre));
-  }
-
-  // El resto de filas son los casos.
-  for (var i = 1; i < tablaLimpia.length; i++) {
-    datos.agregarFilaVacia();
-    final filaOrigen = tablaLimpia[i];
-
-    for (var columna = 0; columna < cantidadColumnas; columna++) {
-      if (columna < filaOrigen.length) {
-        datos.escribirCelda(datos.cantidadDeFilas - 1, columna, filaOrigen[columna]);
-      }
-    }
-  }
-
-  // Con los datos ya cargados, adivinamos el tipo de cada variable.
-  for (var columna = 0; columna < cantidadColumnas; columna++) {
-    deducirTipoDeVariable(datos, columna);
-  }
-
-  return datos;
-}
 
 /// Decide si la variable es numérica o texto, y su nivel de medida.
 /// Regla: si TODOS los valores no vacíos son números, es numérica.
@@ -89,25 +52,4 @@ bool _parecenCodigos(List<String> valores) {
     }
   }
   return true;
-}
-
-List<List<String>> _quitarFilasVacias(List<List<String>> tabla) {
-  final resultado = <List<String>>[];
-
-  for (final fila in tabla) {
-    final tieneAlgo = fila.any((celda) => celda.trim().isNotEmpty);
-    if (tieneAlgo) {
-      resultado.add(fila);
-    }
-  }
-  return resultado;
-}
-
-/// Nombre de variable sin espacios raros. Si viene vacío, inventa uno.
-String _nombreValido(String nombre, int columna) {
-  final limpio = nombre.trim();
-  if (limpio.isEmpty) {
-    return 'VAR${columna + 1}';
-  }
-  return limpio;
 }

@@ -5,6 +5,7 @@
 //   resaltada  -> un consejo de Gemini apunta a esta celda (fondo de color)
 
 import 'package:backend/backend.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../tema/colores.dart';
@@ -21,7 +22,14 @@ class CeldaDatos extends StatelessWidget {
   final String textoIA;
   final Consejo? consejo;
   final VoidCallback alTocar;
+
+  /// Enter: guarda y baja a la siguiente fila.
   final ValueChanged<String> alGuardar;
+
+  /// Tocar fuera u otra celda: guarda lo escrito sin moverse.
+  final ValueChanged<String> alGuardarSinMover;
+
+  /// Escape o terminar la edición: cierra el campo.
   final VoidCallback alCancelar;
 
   const CeldaDatos({
@@ -34,19 +42,29 @@ class CeldaDatos extends StatelessWidget {
     required this.consejo,
     required this.alTocar,
     required this.alGuardar,
+    required this.alGuardarSinMover,
     required this.alCancelar,
   });
 
   @override
   Widget build(BuildContext context) {
     if (editando) {
-      return _CampoEdicion(textoInicial: texto, pista: pista, alGuardar: alGuardar, alCancelar: alCancelar);
+      return _CampoEdicion(
+        textoInicial: texto,
+        pista: pista,
+        alGuardar: alGuardar,
+        alGuardarSinMover: alGuardarSinMover,
+        alCancelar: alCancelar,
+      );
     }
     if (cursorIA) {
       return _CeldaConCursorIA(texto: textoIA);
     }
 
     Widget celda = GestureDetector(
+      // "opaque": toda la celda responde al toque, aunque esté vacía.
+      // Sin esto, solo respondía si tocabas encima de un texto.
+      behavior: HitTestBehavior.opaque,
       onTap: alTocar,
       child: Container(
         width: anchoColumna,
@@ -84,12 +102,14 @@ class _CampoEdicion extends StatefulWidget {
   final String textoInicial;
   final String pista;
   final ValueChanged<String> alGuardar;
+  final ValueChanged<String> alGuardarSinMover;
   final VoidCallback alCancelar;
 
   const _CampoEdicion({
     required this.textoInicial,
     required this.pista,
     required this.alGuardar,
+    required this.alGuardarSinMover,
     required this.alCancelar,
   });
 
@@ -101,13 +121,17 @@ class _CampoEdicionState extends State<_CampoEdicion> {
   late final TextEditingController _controlador;
   final _foco = FocusNode();
 
+  // true cuando ya se guardó con Enter o se canceló con Escape.
+  bool _terminado = false;
+
   @override
   void initState() {
     super.initState();
     _controlador = TextEditingController(text: widget.textoInicial);
     _foco.requestFocus();
 
-    // Si el usuario hace clic fuera, se cancela la edición (Enter es para guardar).
+    // Si el usuario toca fuera (u otra celda), se cierra el campo.
+    // Lo escrito NO se pierde: se guarda al cerrarse (ver dispose).
     _foco.addListener(() {
       if (!_foco.hasFocus) {
         widget.alCancelar();
@@ -117,9 +141,29 @@ class _CampoEdicionState extends State<_CampoEdicion> {
 
   @override
   void dispose() {
+    final texto = _controlador.text;
+    final cambio = texto != widget.textoInicial;
+
+    if (!_terminado && cambio) {
+      // Guardamos después de este cuadro: no se puede cambiar el estado
+      // mientras Flutter está quitando el widget de la pantalla.
+      final guardar = widget.alGuardarSinMover;
+      WidgetsBinding.instance.addPostFrameCallback((_) => guardar(texto));
+    }
+
     _controlador.dispose();
     _foco.dispose();
     super.dispose();
+  }
+
+  void _guardarYBajar(String texto) {
+    _terminado = true;
+    widget.alGuardar(texto);
+  }
+
+  void _cancelar() {
+    _terminado = true; // Escape descarta lo escrito
+    widget.alCancelar();
   }
 
   @override
@@ -131,19 +175,22 @@ class _CampoEdicionState extends State<_CampoEdicion> {
         color: Colors.white,
         border: Border.all(color: ColoresUcal.primario, width: 2),
       ),
-      child: TextField(
-        controller: _controlador,
-        focusNode: _foco,
-        style: const TextStyle(fontSize: 13),
-        decoration: InputDecoration(
-          hintText: widget.pista,
-          hintStyle: const TextStyle(fontSize: 12, color: ColoresUcal.textoSuave),
-          filled: false,
-          border: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      child: CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _cancelar},
+        child: TextField(
+          controller: _controlador,
+          focusNode: _foco,
+          style: const TextStyle(fontSize: 13),
+          decoration: InputDecoration(
+            hintText: widget.pista,
+            hintStyle: const TextStyle(fontSize: 12, color: ColoresUcal.textoSuave),
+            filled: false,
+            border: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          ),
+          onSubmitted: _guardarYBajar,
         ),
-        onSubmitted: widget.alGuardar,
       ),
     );
   }
@@ -167,12 +214,7 @@ class _CeldaConCursorIA extends StatelessWidget {
             decoration: BoxDecoration(
               color: ColoresUcal.geminiAzul.withValues(alpha: 0.08),
               border: Border.all(color: ColoresUcal.geminiAzul, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: ColoresUcal.geminiAzul.withValues(alpha: 0.35),
-                  blurRadius: 10,
-                ),
-              ],
+              boxShadow: [BoxShadow(color: ColoresUcal.geminiAzul.withValues(alpha: 0.35), blurRadius: 10)],
             ),
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: Alignment.centerLeft,

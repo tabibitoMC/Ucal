@@ -7,9 +7,10 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  archive: ^3.6.1  # abrir el .xlsx (que por dentro es un ZIP)
   csv: ^8.0.0      # leer archivos .csv
-  excel: ^4.0.6    # leer archivos .xlsx
   http: ^1.6.0     # hablar con la API de Gemini
+  xml: ^6.6.1      # leer el contenido del .xlsx (que son archivos XML)
 
 dev_dependencies:
   lints: ^6.0.0

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../estado/estado_navegacion.dart';
+import '../../servicios/archivo_de_proyecto.dart';
+import '../../servicios/importar_con_mensajes.dart';
 import '../guia/tutorial_pantalla.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
@@ -27,7 +29,6 @@ class BarraSuperior extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navegacion = context.watch<EstadoNavegacion>();
-    final proyecto = context.watch<EstadoProyecto>();
 
     return Container(
       height: 64,
@@ -53,8 +54,9 @@ class BarraSuperior extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 16),
-          if (!mostrarBotonMenu) _EtiquetaArchivo(nombre: proyecto.nombreArchivo),
+          if (!mostrarBotonMenu) const _MenuArchivo(compacto: false),
           const Spacer(),
+          if (mostrarBotonMenu) const _MenuArchivo(compacto: true),
           IconButton(
             tooltip: 'Ayuda: ¿cómo se usa esta pantalla?',
             icon: const Icon(Icons.help_outline, color: ColoresUcal.textoSuave),
@@ -72,12 +74,56 @@ class BarraSuperior extends StatelessWidget {
   }
 }
 
-class _EtiquetaArchivo extends StatelessWidget {
-  final String nombre;
-  const _EtiquetaArchivo({required this.nombre});
+enum _AccionArchivo { nuevo, abrir, guardar, importar, exportarCsv, exportarConEtiquetas }
+
+/// Menú "Archivo": muestra el nombre del proyecto (y si hay cambios sin
+/// guardar) y al tocarlo ofrece nuevo, abrir, guardar, importar y exportar.
+class _MenuArchivo extends StatelessWidget {
+  /// En celular solo se muestra un ícono para ahorrar espacio.
+  final bool compacto;
+
+  const _MenuArchivo({required this.compacto});
 
   @override
   Widget build(BuildContext context) {
+    final proyecto = context.watch<EstadoProyecto>();
+
+    return PopupMenuButton<_AccionArchivo>(
+      tooltip: 'Archivo: guardar, abrir, importar, exportar',
+      position: PopupMenuPosition.under,
+      onSelected: (accion) => _ejecutar(context, accion),
+      itemBuilder: (context) => [
+        _opcion(_AccionArchivo.nuevo, Icons.note_add_outlined, 'Nuevo proyecto', 'Empezar con la tabla vacía'),
+        _opcion(_AccionArchivo.abrir, Icons.folder_open_outlined, 'Abrir proyecto…', 'Un archivo .ucal guardado antes'),
+        _opcion(_AccionArchivo.guardar, Icons.save_outlined, 'Guardar proyecto…', 'Datos y variables en un .ucal'),
+        const PopupMenuDivider(),
+        _opcion(_AccionArchivo.importar, Icons.upload_file, 'Importar Excel/CSV…', 'Traer datos de otro programa'),
+        _opcion(_AccionArchivo.exportarCsv, Icons.download_outlined, 'Exportar datos a CSV', 'Para abrir en Excel (con códigos)'),
+        _opcion(
+          _AccionArchivo.exportarConEtiquetas,
+          Icons.download_outlined,
+          'Exportar con etiquetas',
+          'Igual, pero "Hombre" en vez de "1"',
+        ),
+      ],
+      child: compacto ? _iconoCompacto(proyecto) : _etiqueta(proyecto),
+    );
+  }
+
+  PopupMenuItem<_AccionArchivo> _opcion(_AccionArchivo accion, IconData icono, String titulo, String pista) {
+    return PopupMenuItem(
+      value: accion,
+      child: ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icono, color: ColoresUcal.primario),
+        title: Text(titulo),
+        subtitle: Text(pista, style: const TextStyle(fontSize: 11.5, color: ColoresUcal.textoSuave)),
+      ),
+    );
+  }
+
+  Widget _etiqueta(EstadoProyecto proyecto) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -85,13 +131,49 @@ class _EtiquetaArchivo extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.description_outlined, size: 15, color: ColoresUcal.textoSuave),
           const SizedBox(width: 6),
-          Text(nombre, style: const TextStyle(fontSize: 13, color: ColoresUcal.textoSuave)),
+          Text(proyecto.nombreArchivo, style: const TextStyle(fontSize: 13, color: ColoresUcal.textoSuave)),
+          if (proyecto.hayCambiosSinGuardar)
+            const Padding(
+              padding: EdgeInsets.only(left: 6),
+              child: Text('• sin guardar', style: TextStyle(fontSize: 12, color: ColoresUcal.ambar)),
+            ),
+          const Icon(Icons.arrow_drop_down, size: 18, color: ColoresUcal.textoSuave),
         ],
       ),
     );
+  }
+
+  Widget _iconoCompacto(EstadoProyecto proyecto) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Badge(
+        isLabelVisible: proyecto.hayCambiosSinGuardar,
+        backgroundColor: ColoresUcal.ambar,
+        smallSize: 8,
+        child: const Icon(Icons.folder_outlined, color: ColoresUcal.textoSuave),
+      ),
+    );
+  }
+
+  void _ejecutar(BuildContext context, _AccionArchivo accion) {
+    switch (accion) {
+      case _AccionArchivo.nuevo:
+        nuevoProyecto(context);
+      case _AccionArchivo.abrir:
+        abrirProyecto(context);
+      case _AccionArchivo.guardar:
+        guardarProyecto(context);
+      case _AccionArchivo.importar:
+        importarArchivoConMensajes(context);
+      case _AccionArchivo.exportarCsv:
+        exportarDatosCsv(context, usarEtiquetas: false);
+      case _AccionArchivo.exportarConEtiquetas:
+        exportarDatosCsv(context, usarEtiquetas: true);
+    }
   }
 }
 

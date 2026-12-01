@@ -104,7 +104,7 @@ void main() {
 
   group('Importar CSV', () {
     test('lee separador punto y coma con coma decimal', () {
-      final datos = importarCsv('edad;nota;sexo\n20;15,5;1\n22;12;2\n19;17;1\n');
+      final datos = importarCsv('edad;nota;sexo\n20;15,5;1\n22;12;2\n19;17;1\n').datos;
       expect(datos.cantidadDeVariables, 3);
       expect(datos.cantidadDeFilas, 3);
       expect(datos.columnaComoNumeros(1), [15.5, 12, 17]);
@@ -112,13 +112,13 @@ void main() {
     });
 
     test('códigos 1/2 son nominales, pero una edad es escala', () {
-      final datos = importarCsv('sexo,edad\n1,18\n2,19\n1,18\n2,20\n1,19\n2,18\n');
+      final datos = importarCsv('sexo,edad\n1,18\n2,19\n1,18\n2,20\n1,19\n2,18\n').datos;
       expect(datos.variables[0].nivel, NivelMedida.nominal);
       expect(datos.variables[1].nivel, NivelMedida.escala);
     });
 
     test('una columna de texto se detecta como nominal', () {
-      final datos = importarCsv('nombre,edad\nAna,20\nLuis,21\n');
+      final datos = importarCsv('nombre,edad\nAna,20\nLuis,21\n').datos;
       expect(datos.variables[0].tipo, TipoVariable.texto);
       expect(datos.variables[0].nivel, NivelMedida.nominal);
     });

@@ -116,17 +116,12 @@ class _GrillaDatosState extends State<GrillaDatos> {
       ),
       child: Row(
         children: [
-          // Número de fila (empieza en 1, como SPSS).
-          Container(
-            width: anchoNumeroFila,
-            alignment: Alignment.center,
-            child: Text(
-              '${fila + 1}',
-              style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 12),
-            ),
-          ),
+          // Número de fila (empieza en 1, como SPSS). Al tocarlo: menú de la fila.
+          _NumeroDeFila(fila: fila, existe: filaExiste),
           for (var columna = 0; columna < datos.cantidadDeVariables; columna++)
             CeldaDatos(
+              // Identificador de la celda (lo usan las pruebas automáticas).
+              key: ValueKey('celda-$fila-$columna'),
               texto: filaExiste ? datos.leerCelda(fila, columna) : '',
               pista: ejemploParaCelda(datos.variables[columna]),
               editando: _filaEditando == fila && _columnaEditando == columna,
@@ -135,7 +130,8 @@ class _GrillaDatosState extends State<GrillaDatos> {
               consejo: proyecto.consejoDeCelda(fila, columna),
               alTocar: () => _empezarEdicion(fila, columna),
               alGuardar: (valor) => _guardarEdicion(proyecto, fila, columna, valor),
-              alCancelar: _cancelarEdicion,
+              alGuardarSinMover: (valor) => proyecto.escribirCelda(fila, columna, valor),
+              alCancelar: () => _cerrarEdicion(fila, columna),
             ),
         ],
       ),
@@ -167,7 +163,14 @@ class _GrillaDatosState extends State<GrillaDatos> {
     });
   }
 
-  void _cancelarEdicion() {
+  /// Cierra el campo de la celda (fila, columna), pero solo si sigue siendo
+  /// la que se edita. Al tocar otra celda, la anterior pierde el foco y avisa
+  /// que se cierra: sin esta revisión cerraría también la nueva.
+  void _cerrarEdicion(int fila, int columna) {
+    final esLaQueSeEdita = _filaEditando == fila && _columnaEditando == columna;
+    if (!esLaQueSeEdita || !mounted) {
+      return;
+    }
     setState(() {
       _filaEditando = null;
       _columnaEditando = null;
@@ -314,4 +317,58 @@ String ejemploParaCelda(Variable variable) {
     return 'escribe un texto';
   }
   return 'escribe un número';
+}
+
+enum _AccionFila { insertarArriba, eliminar }
+
+/// El número de la fila. Tocarlo abre un menú para insertar o borrar la fila.
+class _NumeroDeFila extends StatelessWidget {
+  final int fila;
+  final bool existe;
+
+  const _NumeroDeFila({required this.fila, required this.existe});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: anchoNumeroFila,
+      child: PopupMenuButton<_AccionFila>(
+        tooltip: 'Opciones de la fila ${fila + 1}',
+        enabled: existe, // las filas de relleno vacías no tienen menú
+        position: PopupMenuPosition.under,
+        onSelected: (accion) {
+          final proyecto = context.read<EstadoProyecto>();
+          if (accion == _AccionFila.insertarArriba) {
+            proyecto.insertarFila(fila);
+          } else {
+            proyecto.eliminarFila(fila);
+          }
+        },
+        itemBuilder: (context) => const [
+          PopupMenuItem(
+            value: _AccionFila.insertarArriba,
+            child: ListTile(
+              dense: true,
+              leading: Icon(Icons.vertical_align_top),
+              title: Text('Insertar fila arriba'),
+            ),
+          ),
+          PopupMenuItem(
+            value: _AccionFila.eliminar,
+            child: ListTile(
+              dense: true,
+              leading: Icon(Icons.delete_outline, color: ColoresUcal.coral),
+              title: Text('Eliminar esta fila'),
+            ),
+          ),
+        ],
+        child: Center(
+          child: Text(
+            '${fila + 1}',
+            style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 12),
+          ),
+        ),
+      ),
+    );
+  }
 }

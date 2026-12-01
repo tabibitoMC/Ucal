@@ -33,8 +33,21 @@ Future<ArchivoElegido?> elegirArchivo(List<String> extensiones) async {
   return ArchivoElegido(archivo.name, extension, bytes);
 }
 
-/// Importación directa, sin IA (archivos limpios).
-Dataset importarSinIA(ArchivoElegido archivo) {
+/// Igual que [elegirArchivo] pero sin filtro de extensión.
+Future<ArchivoElegido?> elegirCualquierArchivo() async {
+  final archivo = await FilePicker.pickFile(type: FileType.any);
+  if (archivo == null) {
+    return null;
+  }
+
+  final bytes = await archivo.readAsBytes();
+  final extension = archivo.name.split('.').last.toLowerCase();
+  return ArchivoElegido(archivo.name, extension, bytes);
+}
+
+/// Importación directa, sin IA. Devuelve los datos y avisos de lo que se hizo
+/// (filas de título saltadas, columnas vacías quitadas, etc.).
+ResultadoImportacion importarSinIA(ArchivoElegido archivo) {
   if (archivo.extension == 'xlsx') {
     return importarExcel(archivo.bytes);
   }

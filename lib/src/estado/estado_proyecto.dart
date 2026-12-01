@@ -24,12 +24,48 @@ class EstadoProyecto extends ChangeNotifier {
   // Datos
   // ---------------------------------------------------------------------------
 
+  /// true si hay cambios que todavía no se guardaron en un archivo .ucal.
+  bool hayCambiosSinGuardar = false;
+
+  /// true cuando la app se está cerrando: ya no se puede redibujar nada.
+  bool _cerrado = false;
+
+  @override
+  void dispose() {
+    _cerrado = true;
+    super.dispose();
+  }
+
+  /// Todo cambio a los datos pasa por aquí: marca "sin guardar" y redibuja.
+  void _huboUnCambio() {
+    if (_cerrado) {
+      return; // ej: una celda que se guarda justo cuando se cierra la app
+    }
+    hayCambiosSinGuardar = true;
+    notifyListeners();
+  }
+
+  /// Datos nuevos que vienen de importar un Excel/CSV o de Gemini.
   void reemplazarDatos(Dataset nuevos, String nombre) {
     datos.limpiar();
     datos.variables.addAll(nuevos.variables);
     datos.filas.addAll(nuevos.filas);
-    nombreArchivo = nombre;
+    nombreArchivo = _sinExtension(nombre);
     celdasResaltadas.clear();
+    _huboUnCambio();
+  }
+
+  /// Datos que vienen de un proyecto .ucal: no hay nada sin guardar.
+  void abrirProyecto(Dataset guardados, String nombre) {
+    reemplazarDatos(guardados, nombre);
+    resultados.clear();
+    hayCambiosSinGuardar = false;
+    notifyListeners();
+  }
+
+  void marcarComoGuardado(String nombre) {
+    nombreArchivo = _sinExtension(nombre);
+    hayCambiosSinGuardar = false;
     notifyListeners();
   }
 
@@ -38,35 +74,63 @@ class EstadoProyecto extends ChangeNotifier {
     resultados.clear();
     celdasResaltadas.clear();
     nombreArchivo = 'Proyecto sin título';
+    hayCambiosSinGuardar = false;
     notifyListeners();
   }
 
   void escribirCelda(int fila, int columna, String valor) {
     datos.escribirCelda(fila, columna, valor);
     celdasResaltadas.remove('$fila:$columna');
-    notifyListeners();
+    _huboUnCambio();
   }
 
   void agregarFila() {
     datos.agregarFilaVacia();
-    notifyListeners();
+    _huboUnCambio();
+  }
+
+  /// Inserta una fila vacía en la posición [fila] (las de abajo bajan una).
+  void insertarFila(int fila) {
+    datos.asegurarFila(fila);
+    final vacia = List<String>.filled(datos.cantidadDeVariables, '', growable: true);
+    datos.filas.insert(fila, vacia);
+    celdasResaltadas.clear(); // las posiciones cambiaron
+    _huboUnCambio();
+  }
+
+  void eliminarFila(int fila) {
+    if (fila >= datos.cantidadDeFilas) {
+      return; // es una de las filas vacías de relleno: no hay nada que borrar
+    }
+    datos.eliminarFila(fila);
+    celdasResaltadas.clear();
+    _huboUnCambio();
   }
 
   /// La variable llega ya armada desde el diálogo "Nueva variable".
   void agregarVariable(Variable variable) {
     datos.agregarVariable(variable);
-    notifyListeners();
+    _huboUnCambio();
   }
 
   void eliminarVariable(int columna) {
     datos.eliminarVariable(columna);
     celdasResaltadas.clear();
-    notifyListeners();
+    _huboUnCambio();
   }
 
   /// Llamar después de editar una Variable directamente (nombre, tipo, etc.).
   void avisarCambioDeVariable() {
-    notifyListeners();
+    _huboUnCambio();
+  }
+
+  /// "notas_curso.xlsx" -> "notas_curso"
+  String _sinExtension(String nombre) {
+    final punto = nombre.lastIndexOf('.');
+    if (punto <= 0) {
+      return nombre;
+    }
+    return nombre.substring(0, punto);
   }
 
   // ---------------------------------------------------------------------------
@@ -119,7 +183,7 @@ class EstadoProyecto extends ChangeNotifier {
 
   /// Avisar que Gemini cambió los datos directamente (crear variable, etc.).
   void avisarCambioPorIA() {
-    notifyListeners();
+    _huboUnCambio();
   }
 
   // ---------------------------------------------------------------------------
