@@ -70,20 +70,21 @@ double sturgesExacto(int n) {
 /// Cuántos decimales usan los datos (máximo 4). 17 -> 0, 2.5 -> 1, 3.25 -> 2.
 int contarDecimales(List<double> valores) {
   var mayor = 0;
-
   for (final valor in valores) {
-    for (var decimales = 0; decimales <= 4; decimales++) {
-      final escalado = valor * pow(10, decimales);
-      if ((escalado - escalado.round()).abs() < 1e-9) {
-        mayor = max(mayor, decimales);
-        break;
-      }
-      if (decimales == 4) {
-        mayor = 4;
-      }
-    }
+    mayor = max(mayor, _decimalesDe(valor));
   }
   return mayor;
+}
+
+/// Decimales de un solo número: se multiplica por 10 hasta que sea entero.
+int _decimalesDe(double valor) {
+  for (var decimales = 0; decimales < 4; decimales++) {
+    final escalado = valor * pow(10, decimales);
+    if ((escalado - escalado.round()).abs() < 1e-9) {
+      return decimales;
+    }
+  }
+  return 4;
 }
 
 /// Redondea hacia arriba a la precisión de los datos: 2.14 con 0 decimales -> 3.

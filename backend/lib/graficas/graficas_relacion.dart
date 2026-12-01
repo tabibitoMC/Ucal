@@ -114,11 +114,7 @@ Resultado graficaDispersion(Dataset datos, int columnaX, int columnaY, int colum
 Recta calcularRectaDeRegresion(List<double> valoresX, List<double> valoresY) {
   final mediaX = calcularMedia(valoresX);
   final mediaY = calcularMedia(valoresY);
-
-  var sumaProductos = 0.0;
-  for (var i = 0; i < valoresX.length; i++) {
-    sumaProductos += (valoresX[i] - mediaX) * (valoresY[i] - mediaY);
-  }
+  final sumaProductos = calcularSumaDeProductos(valoresX, valoresY);
   final sumaCuadradosX = calcularSumaDeCuadrados(valoresX);
 
   // Si todos los X son iguales no hay recta posible: la dejamos horizontal.

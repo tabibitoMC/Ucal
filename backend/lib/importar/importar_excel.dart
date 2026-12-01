@@ -14,23 +14,22 @@ import 'lector_xlsx.dart';
 /// La interfaz los usa para preguntar qué hoja importar.
 List<String> hojasConDatos(List<int> bytes) {
   final nombres = <String>[];
-  for (final hoja in leerXlsx(bytes)) {
-    if (!hoja.estaVacia) {
-      nombres.add(hoja.nombre);
-    }
+  for (final hoja in _hojasNoVacias(leerXlsx(bytes))) {
+    nombres.add(hoja.nombre);
   }
   return nombres;
 }
 
+List<HojaExcel> _hojasNoVacias(List<HojaExcel> hojas) {
+  return hojas.where((hoja) => !hoja.estaVacia).toList();
+}
+
 /// Importa la hoja llamada [hoja], o la primera con datos si no se indica.
 ResultadoImportacion importarExcel(List<int> bytes, {String? hoja}) {
-  final hojas = leerXlsx(bytes);
+  final hojas = _hojasNoVacias(leerXlsx(bytes));
 
   HojaExcel? hojaElegida;
   for (final candidata in hojas) {
-    if (candidata.estaVacia) {
-      continue;
-    }
     if (hoja == null || candidata.nombre == hoja) {
       hojaElegida = candidata;
       break;
@@ -46,16 +45,10 @@ ResultadoImportacion importarExcel(List<int> bytes, {String? hoja}) {
   final resultado = construirDatasetDesdeTabla(hojaElegida.filas, nombresConLetras: true);
 
   // Si hay más hojas con datos, avisamos cuál se usó.
-  var cantidadConDatos = 0;
-  for (final candidata in hojas) {
-    if (!candidata.estaVacia) {
-      cantidadConDatos++;
-    }
-  }
-  if (cantidadConDatos > 1) {
+  if (hojas.length > 1) {
     resultado.avisos.insert(
       0,
-      'El archivo tiene $cantidadConDatos hojas con datos; se importó "${hojaElegida.nombre}".',
+      'El archivo tiene ${hojas.length} hojas con datos; se importó "${hojaElegida.nombre}".',
     );
   }
 

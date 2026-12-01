@@ -26,12 +26,7 @@ class _PasoMenu {
   const _PasoMenu(this.titulo, this.opciones);
 
   bool contiene(Pagina pagina) {
-    for (final opcion in opciones) {
-      if (opcion.pagina == pagina) {
-        return true;
-      }
-    }
-    return false;
+    return opciones.any((opcion) => opcion.pagina == pagina);
   }
 }
 

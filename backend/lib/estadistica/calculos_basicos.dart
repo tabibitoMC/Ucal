@@ -36,6 +36,20 @@ double calcularSumaDeCuadrados(List<double> valores) {
   return suma;
 }
 
+/// Suma de productos cruzados: Sxy = Σ(x - x̄)(y - ȳ)
+/// Es la "suma de cuadrados" pero de dos variables a la vez: dice si
+/// suben juntas (positiva) o una sube cuando la otra baja (negativa).
+double calcularSumaDeProductos(List<double> valoresX, List<double> valoresY) {
+  final mediaX = calcularMedia(valoresX);
+  final mediaY = calcularMedia(valoresY);
+  var suma = 0.0;
+
+  for (var i = 0; i < valoresX.length; i++) {
+    suma += (valoresX[i] - mediaX) * (valoresY[i] - mediaY);
+  }
+  return suma;
+}
+
 /// Varianza muestral: s² = Σ(x - media)² / (n - 1)
 /// Se divide entre n-1 (no entre n) porque son datos de una muestra.
 double calcularVarianza(List<double> valores) {
