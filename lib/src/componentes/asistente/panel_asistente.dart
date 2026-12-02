@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../estado/estado_asistente.dart';
 import '../../estado/estado_navegacion.dart';
 import '../../tema/colores.dart';
+import 'avatar_gemini.dart';
 import 'sin_clave.dart';
 import 'vista_autollenado.dart';
 import 'vista_chat.dart';
@@ -59,18 +60,41 @@ class _Encabezado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ocupado = context.select<EstadoAsistente, bool>((estado) => estado.ocupado);
+
     return Container(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: const BoxDecoration(gradient: ColoresUcal.degradadoGemini),
       child: Row(
         children: [
-          const Icon(Icons.auto_awesome, color: Colors.white),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Asistente Gemini',
-              style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            alignment: Alignment.center,
+            child: AvatarGemini(tamano: 38, pensando: ocupado),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Gemi, tu asistente Gemini',
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                // El texto cambia con un fundido cuando Gemini empieza o termina.
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: Text(
+                    ocupado ? 'Pensando…' : 'Listo para ayudarte',
+                    key: ValueKey(ocupado),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5),
+                  ),
+                ),
+              ],
             ),
           ),
           IconButton(

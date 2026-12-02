@@ -9,6 +9,7 @@ import '../../servicios/importar_con_mensajes.dart';
 import '../guia/tutorial_pantalla.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
+import '../asistente/avatar_gemini.dart';
 
 const titulosDePagina = {
   Pagina.inicio: 'Inicio',
@@ -197,8 +198,13 @@ class _BotonGemini extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Row(
               children: [
-                Icon(Icons.auto_awesome, color: Colors.white, size: 18),
-                SizedBox(width: 6),
+                // La carita de Gemi, quieta (la animada está en el globo).
+                CircleAvatar(
+                  radius: 12,
+                  backgroundColor: Colors.white,
+                  child: AvatarGemini(tamano: 22, animado: false),
+                ),
+                SizedBox(width: 8),
                 Text(
                   'Gemini',
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
