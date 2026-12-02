@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../tema/colores.dart';
 import '../../tema/tema_ucal.dart';
+import 'aparecer.dart';
 
 class DatoDeFicha {
   final String valor;
@@ -83,9 +84,10 @@ class _Celda extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            dato.valor,
-            style: const TextStyle(
+          // El número cuenta desde 0 al abrir el inicio.
+          NumeroQueCuenta(
+            texto: dato.valor,
+            estilo: const TextStyle(
               fontSize: 30,
               height: 1.1,
               fontWeight: FontWeight.w600,

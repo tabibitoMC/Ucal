@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../estado/estado_asistente.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
+import '../comunes/aparecer.dart';
+import 'avatar_gemini.dart';
 
 const _sugerencias = [
   '¿Qué prueba uso para comparar 3 grupos?',
@@ -33,10 +35,16 @@ class _VistaChatState extends State<VistaChat> {
   Widget build(BuildContext context) {
     final asistente = context.watch<EstadoAsistente>();
 
+    final mensajes = asistente.mensajes;
     final burbujas = <Widget>[
-      for (final mensaje in asistente.mensajes)
-        _Burbuja(texto: mensaje.texto, esDelUsuario: mensaje.esDelUsuario),
-      if (asistente.ocupado) const _Burbuja(texto: 'Pensando…', esDelUsuario: false),
+      for (var i = 0; i < mensajes.length; i++)
+        // El último mensaje entra subiendo; la llave hace que los anteriores no se repitan.
+        Aparecer(
+          key: ValueKey(i),
+          activo: i == mensajes.length - 1,
+          child: _Burbuja(texto: mensajes[i].texto, esDelUsuario: mensajes[i].esDelUsuario),
+        ),
+      if (asistente.ocupado) const _Pensando(),
     ];
 
     return Column(
@@ -76,8 +84,10 @@ class _Bienvenida extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
+        const Center(child: AvatarGemini(tamano: 84)),
+        const SizedBox(height: 14),
         const Text(
-          '¡Hola! Pregúntame lo que quieras sobre estadística o sobre tus datos. '
+          '¡Hola! Soy Gemi. Pregúntame lo que quieras sobre estadística o sobre tus datos. '
           'Yo no calculo: Ucal hace los cálculos exactos, yo te ayudo a entenderlos.',
           style: TextStyle(color: ColoresUcal.textoSuave, height: 1.45),
         ),
@@ -96,6 +106,25 @@ class _Bienvenida extends StatelessWidget {
   }
 }
 
+/// Mientras Gemini responde: Gemi pensando y la burbuja con "…".
+class _Pensando extends StatelessWidget {
+  const _Pensando();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          AvatarGemini(tamano: 34, pensando: true),
+          SizedBox(width: 8),
+          Text('Pensando…', style: TextStyle(color: ColoresUcal.textoSuave, fontStyle: FontStyle.italic)),
+        ],
+      ),
+    );
+  }
+}
+
 class _Burbuja extends StatelessWidget {
   final String texto;
   final bool esDelUsuario;
@@ -104,6 +133,24 @@ class _Burbuja extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final burbuja = _contenido();
+    if (esDelUsuario) {
+      return Align(alignment: Alignment.centerRight, child: burbuja);
+    }
+    // Los mensajes de Gemini llevan la carita de Gemi (quieta) al lado.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(right: 6, top: 2),
+          child: AvatarGemini(tamano: 26, animado: false),
+        ),
+        Flexible(child: burbuja),
+      ],
+    );
+  }
+
+  Widget _contenido() {
     return Align(
       alignment: esDelUsuario ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(

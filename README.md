@@ -29,6 +29,8 @@ que llena datos, aconseja y revisa (pero nunca calcula).
   **técnicas de conteo** (permutaciones, combinaciones, con repetición y circular).
 - **Transformar**: *Calcular variable* con fórmulas como `(p1 + p2) / 2` y
   *Agrupar en rangos* (edades en 17 a 18, 19 a 20… con Sturges, editable).
+- **Gemi**, la carita animada del asistente Gemini: respira, parpadea, pone cara de pensar mientras
+  trabaja y salta contento al terminar.
 - **Exportar a Word**: un informe .docx con todas las tablas, gráficas,
   interpretaciones y soluciones paso a paso.
 - **15 tipos de gráficas** (incluye polígono de frecuencias, ojiva, y barras 3D y dispersión 3D que se giran arrastrando) (menú "Gráficas", como el generador de SPSS):

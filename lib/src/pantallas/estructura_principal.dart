@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import '../componentes/asistente/dialogo_clave_api.dart';
 import '../componentes/asistente/globo_asistente.dart';
 import '../componentes/asistente/panel_asistente.dart';
+import '../componentes/comunes/aparecer.dart';
 import '../componentes/comunes/fondo_cuadriculado.dart';
 import '../componentes/guia/tutorial_pantalla.dart';
 import '../componentes/layout/barra_lateral.dart';
@@ -21,6 +22,7 @@ import '../estado/estado_guia.dart';
 import '../estado/estado_navegacion.dart';
 import '../servicios/archivo_de_proyecto.dart';
 import '../tema/colores.dart';
+import '../tema/movimiento.dart';
 import 'pantalla_ajustes.dart';
 import 'pantalla_analisis.dart';
 import 'pantalla_datos.dart';
@@ -120,23 +122,38 @@ class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
                   ],
                 ),
               ),
-              // En PC el panel se abre como una columna más a la derecha.
-              if (esEscritorio && navegacion.asistenteAbierto)
-                Container(
-                  width: _anchoPanelAsistente,
-                  decoration: const BoxDecoration(
-                    border: Border(left: BorderSide(color: ColoresUcal.borde)),
+              // En PC el panel se abre como una columna más a la derecha:
+              // crece de 0 a 400 px, así se ve de dónde sale.
+              if (esEscritorio)
+                AnimatedContainer(
+                  duration: sinMovimiento(context) ? Duration.zero : Duraciones.media,
+                  curve: Curves.easeOutCubic,
+                  width: navegacion.asistenteAbierto ? _anchoPanelAsistente : 0,
+                  clipBehavior: Clip.hardEdge,
+                  decoration: BoxDecoration(
+                    border: navegacion.asistenteAbierto
+                        ? const Border(left: BorderSide(color: ColoresUcal.borde))
+                        : null,
                   ),
-                  child: const PanelAsistente(),
+                  // El panel siempre mide 400; mientras el espacio crece, se va descubriendo.
+                  child: navegacion.asistenteAbierto
+                      ? const OverflowBox(
+                          alignment: Alignment.centerLeft,
+                          minWidth: _anchoPanelAsistente,
+                          maxWidth: _anchoPanelAsistente,
+                          child: PanelAsistente(),
+                        )
+                      : null,
                 ),
             ],
           ),
           // En celular el panel cubre toda la pantalla.
           if (!esEscritorio && navegacion.asistenteAbierto)
-            const Positioned.fill(child: PanelAsistente()),
-          // El globo se esconde mientras el panel está abierto.
+            const Positioned.fill(child: Aparecer(child: PanelAsistente())),
+          // El globo se esconde mientras el panel está abierto, y vuelve
+          // con un pequeño rebote al cerrarlo.
           if (!navegacion.asistenteAbierto)
-            const Positioned(right: 24, bottom: 24, child: GloboAsistente()),
+            const Positioned(right: 24, bottom: 24, child: _Rebote(child: GloboAsistente())),
         ],
       ),
     );
@@ -199,6 +216,27 @@ class _CambioDePantalla extends StatelessWidget {
       },
       // La clave hace que AnimatedSwitcher sepa que es otra pantalla.
       child: KeyedSubtree(key: ValueKey(pagina), child: child),
+    );
+  }
+}
+
+/// Crece desde 60 % con un rebote al aparecer (para el globo de Gemini).
+class _Rebote extends StatelessWidget {
+  final Widget child;
+
+  const _Rebote({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) {
+      return child;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.6, end: 1),
+      duration: Duraciones.media,
+      curve: Curves.elasticOut,
+      child: child,
+      builder: (context, escala, hijo) => Transform.scale(scale: escala, child: hijo),
     );
   }
 }

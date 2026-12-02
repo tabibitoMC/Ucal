@@ -10,6 +10,7 @@ import '../../estado/estado_asistente.dart';
 import '../../estado/estado_navegacion.dart';
 import '../../estado/estado_proyecto.dart';
 import '../../tema/colores.dart';
+import '../comunes/aparecer.dart';
 import '../comunes/tarjeta.dart';
 import '../graficas/grafica_resultado.dart';
 import 'pasos_solucion.dart';
@@ -20,8 +21,15 @@ class TarjetaResultado extends StatelessWidget {
 
   const TarjetaResultado({super.key, required this.resultado});
 
+  /// Recién calculado (hace menos de 3 s): entra con animación.
+  bool get _esNuevo => DateTime.now().difference(resultado.fecha) < const Duration(seconds: 3);
+
   @override
   Widget build(BuildContext context) {
+    return Aparecer(activo: _esNuevo, child: _tarjeta(context));
+  }
+
+  Widget _tarjeta(BuildContext context) {
     return Tarjeta(
       titulo: resultado.titulo,
       accion: _Botones(resultado: resultado),
@@ -39,7 +47,7 @@ class TarjetaResultado extends StatelessWidget {
           if (resultado.grafica != null) ...[
             Text(resultado.grafica!.titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
-            GraficaResultado(datos: resultado.grafica!),
+            RevelarDeIzquierda(activo: _esNuevo, child: GraficaResultado(datos: resultado.grafica!)),
             const SizedBox(height: 18),
           ],
 
