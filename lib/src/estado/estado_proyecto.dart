@@ -113,6 +113,16 @@ class EstadoProyecto extends ChangeNotifier {
     _huboUnCambio();
   }
 
+  /// Agrega una variable creada con "Transformar" y llena su columna.
+  void agregarColumnaCalculada(Variable variable, ColumnaNueva columna) {
+    datos.agregarVariable(variable);
+    final indice = datos.variables.length - 1;
+    for (var fila = 0; fila < columna.valores.length; fila++) {
+      datos.filas[fila][indice] = columna.valores[fila];
+    }
+    _huboUnCambio();
+  }
+
   void eliminarVariable(int columna) {
     datos.eliminarVariable(columna);
     celdasResaltadas.clear();
@@ -150,6 +160,13 @@ class EstadoProyecto extends ChangeNotifier {
     resultados.insert(0, resultado);
     notifyListeners();
     return resultado;
+  }
+
+  /// Resultados que no salen de la tabla (calculadoras de probabilidad y
+  /// conteo) también se guardan en el visor, para verlos y exportarlos.
+  void agregarResultado(Resultado resultado) {
+    resultados.insert(0, resultado);
+    notifyListeners();
   }
 
   void eliminarResultado(Resultado resultado) {

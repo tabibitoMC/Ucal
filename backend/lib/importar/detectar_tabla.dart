@@ -119,9 +119,10 @@ ResultadoImportacion construirDatasetDesdeTabla(
     }
     nombre = _sinRepetir(nombre, datos);
 
-    // Si al limpiar el nombre cambió algo más que las mayúsculas
-    // (ej: "Nota final" -> "nota_final"), el original se guarda como etiqueta.
-    final etiqueta = textoOriginal.toLowerCase() != nombre ? textoOriginal : '';
+    // Si al limpiar el nombre cambió algo (ej: "Nota final" -> "nota_final",
+    // o "Promedio" -> "promedio"), el original se guarda como etiqueta para
+    // que tablas y gráficas muestren el encabezado tal como se escribió.
+    final etiqueta = textoOriginal.trim() != nombre ? textoOriginal.trim() : '';
     datos.agregarVariable(Variable(nombre: nombre, etiqueta: etiqueta));
   }
 

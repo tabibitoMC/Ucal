@@ -26,6 +26,7 @@ import 'pantalla_analisis.dart';
 import 'pantalla_datos.dart';
 import 'pantalla_graficas.dart';
 import 'pantalla_inicio.dart';
+import 'pantalla_probabilidad.dart';
 import 'pantalla_resultados.dart';
 import 'pantalla_variables.dart';
 
@@ -162,6 +163,8 @@ class _EstructuraPrincipalState extends State<EstructuraPrincipal> {
         return const PantallaAnalisis();
       case Pagina.graficas:
         return const PantallaGraficas();
+      case Pagina.probabilidad:
+        return const PantallaProbabilidad();
       case Pagina.resultados:
         return const PantallaResultados();
       case Pagina.ajustes:

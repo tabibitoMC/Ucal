@@ -38,6 +38,7 @@ const _pasos = [
   _PasoMenu('Analizar', [
     _OpcionMenu(Pagina.analisis, 'Estadísticas', 'tablas, medidas y pruebas'),
     _OpcionMenu(Pagina.graficas, 'Gráficas', 'barras, histograma, ojiva…'),
+    _OpcionMenu(Pagina.probabilidad, 'Probabilidad', 'binomial, Poisson, normal'),
   ]),
   _PasoMenu('Ver', [
     _OpcionMenu(Pagina.resultados, 'Resultados', 'tablas, gráficas y solución'),

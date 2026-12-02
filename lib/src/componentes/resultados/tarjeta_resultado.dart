@@ -71,6 +71,10 @@ class _Botones extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // En celular el botón de Gemini queda solo con su ícono, para que el
+    // título del resultado tenga espacio.
+    final esAngosta = MediaQuery.sizeOf(context).width < 600;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -79,11 +83,18 @@ class _Botones extends StatelessWidget {
           icon: const Icon(Icons.copy_outlined, size: 20, color: ColoresUcal.textoSuave),
           onPressed: () => _copiar(context),
         ),
-        TextButton.icon(
-          icon: const Icon(Icons.fact_check_outlined, size: 18),
-          label: const Text('Revisar con Gemini'),
-          onPressed: () => _revisarConGemini(context),
-        ),
+        if (esAngosta)
+          IconButton(
+            tooltip: 'Revisar con Gemini',
+            icon: const Icon(Icons.fact_check_outlined, size: 20, color: ColoresUcal.primario),
+            onPressed: () => _revisarConGemini(context),
+          )
+        else
+          TextButton.icon(
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: const Text('Revisar con Gemini'),
+            onPressed: () => _revisarConGemini(context),
+          ),
         IconButton(
           tooltip: 'Quitar',
           icon: const Icon(Icons.close, size: 20, color: ColoresUcal.textoSuave),

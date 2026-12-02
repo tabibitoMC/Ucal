@@ -118,13 +118,9 @@ class _DialogoNuevaVariableState extends State<_DialogoNuevaVariable> {
     // Los espacios se cambian por "_" (ej: "nota final" -> "nota_final").
     final nombre = _nombre.text.trim().replaceAll(' ', '_');
     final proyecto = context.read<EstadoProyecto>();
-
-    if (nombre.isEmpty) {
-      setState(() => _error = 'Escribe un nombre. Ej: edad');
-      return;
-    }
-    if (proyecto.datos.indiceDeVariable(nombre) != -1) {
-      setState(() => _error = 'Ya existe una variable con ese nombre');
+    final problema = problemaConNombreNuevo(proyecto.datos, nombre);
+    if (problema != null) {
+      setState(() => _error = problema);
       return;
     }
 

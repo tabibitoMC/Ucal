@@ -78,7 +78,8 @@ AxisTitles ejeNumerico({String titulo = '', double espacio = 40}) {
 }
 
 /// Eje con una etiqueta de texto por posición (categorías).
-AxisTitles ejeDeCategorias(List<String> etiquetas, {String titulo = ''}) {
+/// Con [cadaCuantas] = 5 solo se escribe una de cada 5 (para ejes con muchos valores).
+AxisTitles ejeDeCategorias(List<String> etiquetas, {String titulo = '', int cadaCuantas = 1}) {
   return AxisTitles(
     axisNameWidget: titulo.isEmpty ? null : Text(titulo, style: estiloTituloEje),
     axisNameSize: titulo.isEmpty ? 0 : 20,
@@ -89,7 +90,8 @@ AxisTitles ejeDeCategorias(List<String> etiquetas, {String titulo = ''}) {
       getTitlesWidget: (valor, meta) {
         final indice = valor.toInt();
         final esEntero = valor == indice.toDouble();
-        if (!esEntero || indice < 0 || indice >= etiquetas.length) {
+        final fueraDeRango = indice < 0 || indice >= etiquetas.length;
+        if (!esEntero || fueraDeRango || indice % cadaCuantas != 0) {
           return const SizedBox.shrink();
         }
         return SideTitleWidget(

@@ -19,7 +19,7 @@ void main() {
     // Clave guardada y tutoriales ya vistos, para que no salgan ventanas.
     FlutterSecureStorage.setMockInitialValues({
       'gemini_clave_api': 'clave-de-prueba',
-      'tutoriales_vistos': 'inicio,datos,variables,analisis,graficas,resultados,ajustes',
+      'tutoriales_vistos': 'inicio,datos,variables,analisis,graficas,probabilidad,resultados,ajustes',
     });
   });
 

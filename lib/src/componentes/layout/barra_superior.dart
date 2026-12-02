@@ -16,6 +16,7 @@ const titulosDePagina = {
   Pagina.variables: 'Vista de variables',
   Pagina.analisis: 'Estadísticas',
   Pagina.graficas: 'Gráficas',
+  Pagina.probabilidad: 'Probabilidad',
   Pagina.resultados: 'Resultados',
   Pagina.ajustes: 'Ajustes',
 };
