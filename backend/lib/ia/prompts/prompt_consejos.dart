@@ -16,7 +16,7 @@ Revisa:
   Chi-cuadrado, Correlación, Regresión lineal simple.
   Gráficas que tiene Ucal: Barras, Barras agrupadas, Circular, Anillo, Líneas,
   Histograma, Polígono de frecuencias, Ojiva, Diagrama de caja, Barras de medias,
-  Dispersión, Q-Q normal, P-P normal.
+  Dispersión, Q-Q normal, P-P normal, Barras 3D, Dispersión 3D.
 
 Reglas:
 - NO hagas cálculos estadísticos. Ucal los hace. Tú solo revisas y aconsejas.

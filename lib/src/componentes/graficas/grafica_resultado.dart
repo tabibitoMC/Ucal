@@ -10,6 +10,7 @@ import 'grafica_circular.dart';
 import 'grafica_dispersion.dart';
 import 'grafica_distribucion.dart';
 import 'grafica_lineas.dart';
+import 'graficas_3d.dart';
 import 'histograma.dart';
 
 class GraficaResultado extends StatelessWidget {
@@ -20,8 +21,10 @@ class GraficaResultado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Las 3D necesitan más alto para que el cubo girado quepa con sus nombres.
+    final es3D = datos.tipo == TipoGrafica.barras3d || datos.tipo == TipoGrafica.dispersion3d;
     return SizedBox(
-      height: alto,
+      height: es3D && alto.isFinite ? alto + 120 : alto,
       child: _elegirGrafica(),
     );
   }
@@ -83,6 +86,23 @@ class GraficaResultado extends StatelessWidget {
           tituloEjeY: datos.tituloEjeY,
         );
 
+      case TipoGrafica.barras3d:
+        return GraficaBarras3D(
+          etiquetasX: datos.etiquetas,
+          nombresZ: [for (final serie in datos.series) serie.nombre],
+          valores: [for (final serie in datos.series) serie.valores],
+          tituloEjeX: datos.tituloEjeX,
+          tituloEjeZ: datos.tituloEjeZ,
+        );
+      case TipoGrafica.dispersion3d:
+        return GraficaDispersion3D(
+          x: datos.valoresX,
+          y: datos.valoresY,
+          z: datos.valoresZ,
+          tituloEjeX: datos.tituloEjeX,
+          tituloEjeY: datos.tituloEjeY,
+          tituloEjeZ: datos.tituloEjeZ,
+        );
       case TipoGrafica.distribucion:
         return GraficaDistribucion(
           etiquetas: datos.etiquetas,

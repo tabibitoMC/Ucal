@@ -110,6 +110,7 @@ class _DialogoAnalisisState extends State<DialogoAnalisis> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: DropdownButtonFormField<int>(
+        isExpanded: true, // los textos largos se cortan con … en vez de salirse
         initialValue: _columnasElegidas[indiceEntrada],
         hint: const Text('Elige una variable…', style: TextStyle(color: ColoresUcal.textoSuave)),
         items: opciones,

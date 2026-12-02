@@ -147,6 +147,7 @@ class _DialogoAgruparState extends State<_DialogoAgrupar> {
               const Text(ayudaAgruparEnRangos, style: TextStyle(color: ColoresUcal.textoSuave, height: 1.45)),
               const SizedBox(height: 18),
               DropdownButtonFormField<int>(
+                isExpanded: true, // los textos largos se cortan con … en vez de salirse
                 initialValue: _columna,
                 decoration: const InputDecoration(labelText: 'Variable a agrupar'),
                 items: [

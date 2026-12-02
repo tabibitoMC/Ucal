@@ -74,6 +74,19 @@ Resultado anovaUnFactor(Dataset datos, int columnaValor, int columnaGrupo) {
   }
   final sumaTotal = sumaEntre + sumaDentro;
 
+  // Si dentro de cada grupo todos los valores son iguales, F sería una
+  // división entre 0: no hay variación con la cual comparar.
+  if (sumaDentro == 0) {
+    return Resultado(
+      titulo: titulo,
+      tablas: [],
+      advertencias: [
+        'Dentro de cada grupo todos los valores son iguales, así que no hay variación '
+            'para comparar y la prueba no se puede calcular. Revisa que la variable sea la correcta.',
+      ],
+    );
+  }
+
   // Paso 4: grados de libertad, medias cuadráticas y F.
   final glEntre = (k - 1).toDouble();
   final glDentro = (n - k).toDouble();

@@ -60,7 +60,10 @@ class _ElementoLeyenda extends StatelessWidget {
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
           ),
           const SizedBox(width: 6),
-          Text(nombre, style: const TextStyle(fontSize: 12.5)),
+          // Flexible: en celular un nombre largo se corta con "…" en vez de salirse.
+          Flexible(
+            child: Text(nombre, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+          ),
           if (detalle.isNotEmpty) ...[
             const SizedBox(width: 6),
             Text(detalle, style: const TextStyle(fontSize: 12.5, color: ColoresUcal.textoSuave)),

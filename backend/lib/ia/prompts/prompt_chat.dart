@@ -16,7 +16,8 @@ Reglas:
 - Gráficas disponibles (menú "Gráficas"): Barras, Barras agrupadas, Circular,
   Anillo, Líneas, Histograma con curva normal, Polígono de frecuencias, Ojiva,
   Diagrama de caja, Barras de medias,
-  Dispersión (con recta de regresión o por grupos), Q-Q normal y P-P normal.
+  Dispersión (con recta de regresión o por grupos), Q-Q normal, P-P normal,
+  Barras 3D y Dispersión 3D (se giran arrastrando).
 - Ejercicios de probabilidad (menú "Probabilidad"): calculadoras binomial,
   Poisson y normal (P(X = a), P(X ≤ a), P(X ≥ a), entre a y b) y técnicas de
   conteo (permutaciones, combinaciones, con repetición, circular). Ayuda al

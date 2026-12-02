@@ -59,11 +59,7 @@ class _BarraHerramientas extends StatelessWidget {
     final proyecto = context.watch<EstadoProyecto>();
     final hayResaltados = proyecto.celdasResaltadas.isNotEmpty;
 
-    return Wrap(
-      spacing: 24,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.end,
-      children: [
+    final grupos = [
         _GrupoDeBotones(
           titulo: 'Llenar la tabla',
           botones: [
@@ -132,7 +128,25 @@ class _BarraHerramientas extends StatelessWidget {
             ),
           ],
         ),
-      ],
+    ];
+
+    // En celular los grupos van en una sola fila que se desliza de lado,
+    // para que la tabla conserve casi toda la pantalla.
+    if (MediaQuery.sizeOf(context).width < 700) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 20,
+          children: grupos,
+        ),
+      );
+    }
+    return Wrap(
+      spacing: 24,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.end,
+      children: grupos,
     );
   }
 

@@ -17,6 +17,8 @@ enum TipoGrafica {
   qqNormal,           // gráfico Q-Q de normalidad
   ppNormal,           // gráfico P-P de normalidad
   distribucion,       // probabilidades de una distribución, con la zona pedida resaltada
+  barras3d,           // recuentos de dos categóricas como barras en 3D (girable)
+  dispersion3d,       // puntos (x, y, z) de tres variables numéricas en 3D (girable)
 }
 
 /// Una serie de valores con nombre. En barras agrupadas, cada serie es un
@@ -67,6 +69,9 @@ class DatosGrafica {
   final String tituloEjeX;
   final String tituloEjeY;
 
+  /// Solo en gráficas 3D: el nombre del eje de profundidad.
+  final String tituloEjeZ;
+
   /// Histograma: los valores crudos (los intervalos se calculan al dibujar).
   final List<double> valores;
   final bool mostrarCurvaNormal;
@@ -93,6 +98,9 @@ class DatosGrafica {
   final List<double> valoresX;
   final List<double> valoresY;
 
+  /// Dispersión 3D: la tercera coordenada de cada punto (en paralelo a X e Y).
+  final List<double> valoresZ;
+
   /// Dispersión por grupos: el grupo de cada punto (misma longitud que valoresX).
   final List<String> gruposDePuntos;
 
@@ -107,6 +115,7 @@ class DatosGrafica {
     required this.titulo,
     this.tituloEjeX = '',
     this.tituloEjeY = '',
+    this.tituloEjeZ = '',
     this.valores = const [],
     this.mostrarCurvaNormal = false,
     this.etiquetas = const [],
@@ -117,6 +126,7 @@ class DatosGrafica {
     this.series = const [],
     this.valoresX = const [],
     this.valoresY = const [],
+    this.valoresZ = const [],
     this.gruposDePuntos = const [],
     this.recta,
     this.cajas = const [],

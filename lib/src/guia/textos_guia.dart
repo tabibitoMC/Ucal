@@ -183,6 +183,12 @@ const guiasDePantallas = {
         'Dispersión: ¿dos variables numéricas van juntas?\n'
             'Q-Q y P-P: ¿mis datos son normales? (los puntos deben seguir la diagonal).',
       ),
+      PasoGuia(
+        Icons.view_in_ar_outlined,
+        '3D',
+        'Barras 3D y Dispersión 3D, como en SPSS. Arrástralas con el dedo o el ratón '
+            'para girarlas; doble toque vuelve a la vista inicial.',
+      ),
     ],
   ),
 
