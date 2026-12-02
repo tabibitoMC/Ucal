@@ -98,6 +98,12 @@ const guiasDePantallas = {
         'Para cosas como sexo o turno, lo normal es escribir códigos: 1 = Hombre, 2 = Mujer. '
             'Luego en "Vista de variables" dices qué significa cada código.',
       ),
+      PasoGuia(
+        Icons.functions,
+        'Transformar',
+        '"Calcular variable" crea una columna con una fórmula, ej: (p1 + p2) / 2.\n'
+            '"Agrupar en rangos" convierte números en grupos, ej: edades en 17 a 18, 19 a 20…',
+      ),
     ],
   ),
 
@@ -180,6 +186,32 @@ const guiasDePantallas = {
     ],
   ),
 
+  Pagina.probabilidad: GuiaPantalla(
+    descripcion: 'Calculadoras para los ejercicios de probabilidad: no necesitan tabla de datos. '
+        'Elige la distribución, escribe los datos del problema y pide la probabilidad.',
+    pasos: [
+      PasoGuia(
+        Icons.help_center_outlined,
+        '¿Binomial, Poisson o normal?',
+        'Binomial: cuentas éxitos en un número FIJO de intentos (n).\n'
+            'Poisson: cuentas sucesos en un intervalo de tiempo o espacio, con un promedio (λ).\n'
+            'Normal: la variable es una medida continua (peso, nota, tiempo) con media y desviación.',
+      ),
+      PasoGuia(
+        Icons.rule,
+        'Elige qué probabilidad quieres',
+        '"Exactamente" es P(X = a), "como máximo" es P(X ≤ a), "al menos" es P(X ≥ a). '
+            '"Más de 3" en un conteo es "al menos 4".',
+      ),
+      PasoGuia(
+        Icons.school_outlined,
+        'Solución y gráfica',
+        'Cada cálculo muestra la fórmula con tus números y la gráfica con la zona pedida '
+            'pintada. También queda guardado en Resultados.',
+      ),
+    ],
+  ),
+
   Pagina.resultados: GuiaPantalla(
     descripcion: 'Aquí aparece todo lo que calculas, lo más nuevo arriba. '
         'Lee la interpretación en el recuadro verde.',
@@ -203,6 +235,12 @@ const guiasDePantallas = {
         'Revisar con Gemini',
         'Si no estás seguro de haber elegido bien el análisis, toca "Revisar con Gemini": '
             'te dirá si es correcto, mejorable o si falta algo.',
+      ),
+      PasoGuia(
+        Icons.description_outlined,
+        'Exportar a Word',
+        'El botón "Exportar a Word" arma un documento con todos los resultados: tablas, '
+            'gráficas, interpretación y solución paso a paso. Desde Word lo puedes guardar como PDF.',
       ),
     ],
   ),
@@ -242,3 +280,54 @@ const explicacionesDeTipo = {
   'numerica': ExplicacionOpcion('Número', 'Valores numéricos (también códigos 1, 2, 3)', '15, 20.5, 1'),
   'texto': ExplicacionOpcion('Texto', 'Palabras que no se pueden promediar', 'nombres, comentarios'),
 };
+
+// ---------------------------------------------------------------------------
+// Calculadoras de la pantalla Probabilidad: cuándo usar cada una y un
+// problema de ejemplo (con los mismos números que trae el formulario).
+// ---------------------------------------------------------------------------
+
+class AyudaCalculadora {
+  final String cuandoUsarla;
+  final String ejemplo;
+
+  const AyudaCalculadora(this.cuandoUsarla, this.ejemplo);
+}
+
+const ayudaBinomial = AyudaCalculadora(
+  'Hay n intentos independientes, cada uno con dos resultados (éxito o fracaso) '
+      'y la misma probabilidad p de éxito. X = cuántos éxitos.',
+  'El 5 % de los focos sale defectuoso. Si se revisan 10, ¿cuál es la probabilidad '
+      'de que exactamente 2 sean defectuosos?',
+);
+
+const ayudaPoisson = AyudaCalculadora(
+  'Se cuentan sucesos que ocurren al azar en un intervalo (de tiempo, de espacio…) '
+      'y se conoce el promedio λ. X = cuántos sucesos.',
+  'A una agencia llegan en promedio 2.5 clientes por minuto. ¿Cuál es la probabilidad '
+      'de que en un minuto lleguen al menos 5?',
+);
+
+const ayudaNormal = AyudaCalculadora(
+  'La variable es una medida continua (nota, peso, tiempo) con forma de campana, '
+      'media μ y desviación estándar σ.',
+  'Las notas tienen media 70 y desviación 8. ¿Qué proporción de estudiantes '
+      'saca 80 o menos?',
+);
+
+const ayudaConteo = AyudaCalculadora(
+  'Para contar de cuántas formas se puede elegir u ordenar. Pregúntate: '
+      '¿importa el orden? ¿se puede repetir?',
+  '¿De cuántas formas se puede elegir presidente, secretario y tesorero entre 10 personas?',
+);
+
+// ---------------------------------------------------------------------------
+// Transformar (botones de la Vista de datos)
+// ---------------------------------------------------------------------------
+
+const ayudaCalcularVariable =
+    'Crea una columna nueva con una cuenta que usa las demás. Toca una variable o un signo '
+    'para agregarlo a la fórmula. Si en una fila falta un dato, esa celda queda vacía.';
+
+const ayudaAgruparEnRangos =
+    'Convierte números en grupos, por ejemplo edades en "17 a 18", "19 a 20"… Los rangos '
+    'vienen calculados con Sturges (como la Tabla por intervalos); puedes cambiarlos.';

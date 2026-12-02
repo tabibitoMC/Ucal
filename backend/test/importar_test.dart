@@ -23,7 +23,9 @@ void main() {
 
       expect(nombres(resultado.datos), ['alumno', 'sexo', 'edad', 'parcial', 'final']);
       expect(resultado.datos.cantidadDeFilas, 12);
-      expect(resultado.datos.variables[0].etiqueta, ''); // "Alumno" -> "alumno": no hace falta etiqueta
+      // El encabezado original se guarda como etiqueta, para mostrarlo tal cual.
+      expect(resultado.datos.variables[0].etiqueta, 'Alumno');
+      expect(resultado.datos.variables[0].nombreVisible, 'Alumno');
       expect(resultado.avisos.first, contains('Registro de notas'));
     });
 

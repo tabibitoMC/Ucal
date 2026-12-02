@@ -8,6 +8,8 @@ import '../componentes/guia/descripcion_pantalla.dart';
 import '../componentes/resultados/tarjeta_resultado.dart';
 import '../estado/estado_navegacion.dart';
 import '../estado/estado_proyecto.dart';
+import '../servicios/exportar_informe.dart';
+import '../tema/colores.dart';
 
 class PantallaResultados extends StatelessWidget {
   const PantallaResultados({super.key});
@@ -33,6 +35,23 @@ class PantallaResultados extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 110), // abajo: espacio para el globo de Gemini
       children: [
         const DescripcionPantalla(pagina: Pagina.resultados),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton.icon(
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text('Exportar a Word'),
+              onPressed: () => exportarInformeWord(context),
+            ),
+            Text(
+              '${resultados.length} resultado(s): tablas, gráficas, interpretación y pasos, listos para tu informe.',
+              style: const TextStyle(color: ColoresUcal.textoSuave, fontSize: 13),
+            ),
+          ],
+        ),
         for (final resultado in resultados) ...[
           const SizedBox(height: 20),
           // La llave evita que una tarjeta "herede" el estado de otra al borrar.

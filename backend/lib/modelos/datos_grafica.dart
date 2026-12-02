@@ -16,6 +16,7 @@ enum TipoGrafica {
   dispersion,         // puntos (x, y), opcionalmente por grupos
   qqNormal,           // gráfico Q-Q de normalidad
   ppNormal,           // gráfico P-P de normalidad
+  distribucion,       // probabilidades de una distribución, con la zona pedida resaltada
 }
 
 /// Una serie de valores con nombre. En barras agrupadas, cada serie es un
@@ -78,6 +79,13 @@ class DatosGrafica {
   /// histograma (se usa para la tabla por intervalos).
   final bool barrasJuntas;
 
+  /// Distribución: qué barras (o qué tramo de la curva) pinta de color fuerte,
+  /// porque forman la probabilidad que se pidió. Va en paralelo a [alturas].
+  final List<bool> resaltadas;
+
+  /// Distribución: true = curva continua (normal), false = barras (binomial, Poisson).
+  final bool curvaContinua;
+
   /// Barras agrupadas: una serie por color (las etiquetas van en el eje X).
   final List<SerieGrafica> series;
 
@@ -104,6 +112,8 @@ class DatosGrafica {
     this.etiquetas = const [],
     this.alturas = const [],
     this.barrasJuntas = false,
+    this.resaltadas = const [],
+    this.curvaContinua = false,
     this.series = const [],
     this.valoresX = const [],
     this.valoresY = const [],

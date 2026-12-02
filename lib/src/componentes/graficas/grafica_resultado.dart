@@ -8,6 +8,7 @@ import 'grafica_barras.dart';
 import 'grafica_barras_agrupadas.dart';
 import 'grafica_circular.dart';
 import 'grafica_dispersion.dart';
+import 'grafica_distribucion.dart';
 import 'grafica_lineas.dart';
 import 'histograma.dart';
 
@@ -82,6 +83,15 @@ class GraficaResultado extends StatelessWidget {
           tituloEjeY: datos.tituloEjeY,
         );
 
+      case TipoGrafica.distribucion:
+        return GraficaDistribucion(
+          etiquetas: datos.etiquetas,
+          alturas: datos.alturas,
+          resaltadas: datos.resaltadas,
+          curvaContinua: datos.curvaContinua,
+          tituloEjeX: datos.tituloEjeX,
+          tituloEjeY: datos.tituloEjeY,
+        );
       case TipoGrafica.ninguna:
         return const SizedBox.shrink();
     }

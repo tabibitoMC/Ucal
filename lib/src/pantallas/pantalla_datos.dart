@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../componentes/grilla/grilla_datos.dart';
 import '../componentes/guia/descripcion_pantalla.dart';
+import '../componentes/variables/dialogo_agrupar_rangos.dart';
+import '../componentes/variables/dialogo_calcular_variable.dart';
 import '../componentes/variables/dialogo_nueva_variable.dart';
 import '../estado/estado_asistente.dart';
 import '../estado/estado_navegacion.dart';
@@ -79,6 +81,21 @@ class _BarraHerramientas extends StatelessWidget {
               icon: const Icon(Icons.table_rows_outlined, size: 18),
               label: const Text('Nueva fila'),
               onPressed: proyecto.agregarFila,
+            ),
+          ],
+        ),
+        _GrupoDeBotones(
+          titulo: 'Transformar',
+          botones: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.functions, size: 18),
+              label: const Text('Calcular variable'),
+              onPressed: () => mostrarDialogoCalcularVariable(context),
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.segment, size: 18),
+              label: const Text('Agrupar en rangos'),
+              onPressed: () => mostrarDialogoAgruparEnRangos(context),
             ),
           ],
         ),

@@ -24,6 +24,13 @@ que llena datos, aconseja y revisa (pero nunca calcula).
 - Los análisis de datos agrupados siguen el método que se enseña en el curso de Estadística
   Descriptiva y se probaron con los datos reales del curso (`backend/test/curso_test.dart`).
 - Excel con varias hojas: Ucal pregunta cuál importar.
+- **Probabilidad**: calculadoras binomial, Poisson y normal (exactamente, como máximo,
+  al menos, entre a y b) con la fórmula sustituida y la gráfica con la zona pintada, y
+  **técnicas de conteo** (permutaciones, combinaciones, con repetición y circular).
+- **Transformar**: *Calcular variable* con fórmulas como `(p1 + p2) / 2` y
+  *Agrupar en rangos* (edades en 17 a 18, 19 a 20… con Sturges, editable).
+- **Exportar a Word**: un informe .docx con todas las tablas, gráficas,
+  interpretaciones y soluciones paso a paso.
 - **13 tipos de gráficas** (incluye polígono de frecuencias y ojiva) (menú "Gráficas", como el generador de SPSS):
   barras, barras agrupadas, circular, anillo, líneas, histograma con curva normal,
   diagrama de caja (por grupos y con atípicos), barras de medias, dispersión (con recta

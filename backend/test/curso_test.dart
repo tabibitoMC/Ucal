@@ -28,7 +28,7 @@ void main() {
     test('importa la hoja elegida saltando la fila de título', () {
       final caso2 = importarExcel(bytes, hoja: 'caso2').datos;
       expect(caso2.cantidadDeFilas, 100);
-      expect(caso2.variables[1].nombreVisible, 'establecimiento');
+      expect(caso2.variables[1].nombreVisible, 'Establecimiento');
       expect(caso2.variables[2].tipo, TipoVariable.numerica);
     });
 
