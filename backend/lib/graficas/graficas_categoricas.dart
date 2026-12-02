@@ -77,10 +77,18 @@ Resultado graficaDeCategorias(Dataset datos, int columna, TipoGrafica tipo) {
 
 /// Barras agrupadas: cruza dos variables categóricas.
 /// Ejemplo: carrera (eje X) × sexo (un color por sexo).
-Resultado graficaBarrasAgrupadas(Dataset datos, int columnaEjeX, int columnaColor) {
+/// Con [tipo] = barras3d, los mismos recuentos se dibujan como barras en 3D
+/// (una fila de barras por cada categoría de la segunda variable).
+Resultado graficaBarrasAgrupadas(
+  Dataset datos,
+  int columnaEjeX,
+  int columnaColor, {
+  TipoGrafica tipo = TipoGrafica.barrasAgrupadas,
+}) {
   final variableX = datos.variables[columnaEjeX];
   final variableColor = datos.variables[columnaColor];
-  final titulo = 'Barras agrupadas: ${variableX.nombreVisible} por ${variableColor.nombreVisible}';
+  final nombre = tipo == TipoGrafica.barras3d ? 'Barras 3D' : 'Barras agrupadas';
+  final titulo = '$nombre: ${variableX.nombreVisible} por ${variableColor.nombreVisible}';
 
   // Paso 1: contar cada combinación. Llave: "categoríaX|categoríaColor".
   final conteo = <String, int>{};
@@ -146,10 +154,11 @@ Resultado graficaBarrasAgrupadas(Dataset datos, int columnaEjeX, int columnaColo
         '${variableColor.nombreVisible} tiene ${ordenColor.length} categorías: demasiados colores para leer bien.',
     ],
     grafica: DatosGrafica(
-      tipo: TipoGrafica.barrasAgrupadas,
+      tipo: tipo,
       titulo: titulo,
       tituloEjeX: variableX.nombreVisible,
       tituloEjeY: 'Recuento',
+      tituloEjeZ: variableColor.nombreVisible,
       etiquetas: etiquetasX,
       series: series,
     ),

@@ -52,7 +52,7 @@ Resultado analizarDescriptivosPorGrupo(Dataset datos, int columna, int columnaGr
       formatear(calcularMediana(valores)),
       formatear(desviacion),
       formatear(calcularVarianza(valores)),
-      '${formatear(cv, decimales: 2)} %',
+      media > 0 ? '${formatear(cv, decimales: 2)} %' : '—',
       formatearValor(calcularMinimo(valores)),
       formatearValor(calcularMaximo(valores)),
     ]);

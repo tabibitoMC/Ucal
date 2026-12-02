@@ -59,6 +59,7 @@ class PantallaAjustes extends StatelessWidget {
               ),
               const Divider(height: 28),
               DropdownButtonFormField<String>(
+                isExpanded: true, // los textos largos se cortan con … en vez de salirse
                 initialValue: modelosDisponibles.contains(asistente.modelo)
                     ? asistente.modelo
                     : modeloPorDefecto,
@@ -68,7 +69,7 @@ class PantallaAjustes extends StatelessWidget {
                 ),
                 items: [
                   for (final modelo in modelosDisponibles)
-                    DropdownMenuItem(value: modelo, child: Text(modelo)),
+                    DropdownMenuItem(value: modelo, child: Text(modelo, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (modelo) => asistente.cambiarModelo(modelo!),
               ),

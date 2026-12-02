@@ -60,6 +60,18 @@ Resultado pruebaTIndependiente(Dataset datos, int columnaPrueba, int columnaGrup
     );
   }
 
+  // Si los dos grupos no varían nada, t sería una división entre 0.
+  if (a.varianza == 0 && b.varianza == 0) {
+    return Resultado(
+      titulo: titulo,
+      tablas: [],
+      advertencias: [
+        'En cada grupo todos los valores son iguales, así que no hay variación para '
+            'comparar y la prueba t no se puede calcular.',
+      ],
+    );
+  }
+
   // Paso 2: prueba de Levene (¿las varianzas son parecidas?).
   final levene = pruebaLevene([a.valores, b.valores]);
 

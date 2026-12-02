@@ -2,6 +2,7 @@
 
 import 'package:backend/backend.dart';
 import 'package:backend/distribuciones/distribuciones.dart';
+import 'package:backend/graficas/agrupar.dart';
 import 'package:backend/graficas/graficas_relacion.dart';
 import 'package:test/test.dart';
 
@@ -90,5 +91,46 @@ void main() {
       final resultado = generarGrafica(definicion.id, datos, columnas);
       expect(resultado.grafica, isNotNull, reason: definicion.id);
     }
+  });
+
+  test('los ciclos en números romanos se ordenan por su valor', () {
+    expect(categoriasOrdenadas(['IX', 'I', 'V', 'III', 'VII', 'X', 'IV']), ['I', 'III', 'IV', 'V', 'VII', 'IX', 'X']);
+    expect(valorDeNumeroRomano('VIII'), 8);
+    expect(valorDeNumeroRomano('Mañana'), isNull);
+    // "C" es un lenguaje, no el 100 romano: con categorías mixtas, orden alfabético.
+    expect(categoriasOrdenadas(['Java', 'C', 'C++']), ['C', 'C++', 'Java']);
+  });
+
+  group('Gráficas 3D', () {
+    final datos = Dataset();
+    datos.agregarVariable(Variable(nombre: 'ciclo', tipo: TipoVariable.texto));
+    datos.agregarVariable(Variable(nombre: 'sexo', tipo: TipoVariable.texto));
+    datos.agregarVariable(Variable(nombre: 'horas'));
+    datos.agregarVariable(Variable(nombre: 'nota'));
+    datos.agregarVariable(Variable(nombre: 'edad'));
+    datos.filas.addAll([
+      ['III', 'F', '10', '14', '19'],
+      ['I', 'M', '5', '11', ''],
+      ['III', 'M', '12', '15', '20'],
+      ['I', 'F', '8', '13', '18'],
+      ['III', 'F', '6', '12', '21'],
+    ]);
+
+    test('barras 3D: mismos recuentos que la tabla cruzada', () {
+      final grafica = generarGrafica('barras_3d', datos, [0, 1]).grafica!;
+      expect(grafica.tipo, TipoGrafica.barras3d);
+      expect(grafica.etiquetas, ['I', 'III']);
+      expect(grafica.series.map((serie) => serie.nombre), ['F', 'M']);
+      expect(grafica.series[0].valores, [1, 2]); // F en I y en III
+      expect(grafica.tituloEjeZ, 'sexo');
+    });
+
+    test('dispersión 3D: solo filas con las tres variables', () {
+      final resultado = generarGrafica('dispersion_3d', datos, [2, 3, 4]);
+      final grafica = resultado.grafica!;
+      expect(grafica.valoresX, [10, 12, 8, 6]); // la fila sin edad se salta
+      expect(grafica.valoresZ, [19, 20, 18, 21]);
+      expect(resultado.tablas[0].titulo, contains('N = 4'));
+    });
   });
 }

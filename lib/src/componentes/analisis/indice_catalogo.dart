@@ -62,7 +62,7 @@ class _TituloCategoria extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(titulo, style: Theme.of(context).textTheme.titleLarge),
+        Flexible(child: Text(titulo, style: Theme.of(context).textTheme.titleLarge)),
         const SizedBox(width: 10),
         Text(
           cantidad == 1 ? '1 opción' : '$cantidad opciones',

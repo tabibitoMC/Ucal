@@ -26,6 +26,8 @@ const _iconosPorGrafica = {
   'pp': Icons.timeline,
   'poligono': Icons.multiline_chart,
   'ojiva': Icons.ssid_chart,
+  'barras_3d': Icons.view_in_ar_outlined,
+  'dispersion_3d': Icons.bubble_chart_outlined,
 };
 
 class PantallaGraficas extends StatelessWidget {

@@ -31,7 +31,7 @@ que llena datos, aconseja y revisa (pero nunca calcula).
   *Agrupar en rangos* (edades en 17 a 18, 19 a 20… con Sturges, editable).
 - **Exportar a Word**: un informe .docx con todas las tablas, gráficas,
   interpretaciones y soluciones paso a paso.
-- **13 tipos de gráficas** (incluye polígono de frecuencias y ojiva) (menú "Gráficas", como el generador de SPSS):
+- **15 tipos de gráficas** (incluye polígono de frecuencias, ojiva, y barras 3D y dispersión 3D que se giran arrastrando) (menú "Gráficas", como el generador de SPSS):
   barras, barras agrupadas, circular, anillo, líneas, histograma con curva normal,
   diagrama de caja (por grupos y con atípicos), barras de medias, dispersión (con recta
   de regresión o coloreada por grupos), Q-Q normal y P-P normal.

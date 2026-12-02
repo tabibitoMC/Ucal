@@ -34,11 +34,12 @@ Resultado regresionLinealSimple(Dataset datos, int columnaX, int columnaY) {
   final mediaY = calcularMedia(ys);
   final sxx = calcularSumaDeCuadrados(xs);
   final syy = calcularSumaDeCuadrados(ys);
-  if (sxx == 0) {
+  if (sxx == 0 || syy == 0) {
+    final constante = sxx == 0 ? nombreX : nombreY;
     return Resultado(
       titulo: titulo,
       tablas: [],
-      advertencias: ['$nombreX tiene siempre el mismo valor; no se puede ajustar una recta.'],
+      advertencias: ['$constante tiene siempre el mismo valor; no se puede ajustar una recta.'],
     );
   }
 
@@ -94,7 +95,7 @@ Resultado regresionLinealSimple(Dataset datos, int columnaX, int columnaY) {
       encabezados: ['', 'B', 'Error típico', 't', 'Sig.'],
       filas: [
         ['(Constante) a', formatear(a), formatear(errorA), formatear(tA), formatearPValor(pA)],
-        ['$nombreX  b', formatear(b), formatear(errorB), formatear(tB), formatearPValor(pB)],
+        ['$nombreX (pendiente b)', formatear(b), formatear(errorB), formatear(tB), formatearPValor(pB)],
       ],
     ),
   ];
@@ -153,6 +154,9 @@ Resultado regresionLinealSimple(Dataset datos, int columnaX, int columnaY) {
     tablas: tablas,
     pasos: pasos,
     advertencias: [
+      if (scResiduo.abs() < 1e-9 * scTotal)
+        'Los puntos caen exactamente sobre la recta (ajuste perfecto): F y t no tienen límite. '
+            'Con datos reales esto es muy raro; revisa si una variable se calculó a partir de la otra.',
       if (r2 < 0.3) 'El R² es bajo: la recta predice poco. Revisa el diagrama de dispersión.',
       'No predigas fuera del rango observado de $nombreX '
           '(${formatearValor(calcularMinimo(xs))} a ${formatearValor(calcularMaximo(xs))}).',

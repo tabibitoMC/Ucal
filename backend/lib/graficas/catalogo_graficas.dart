@@ -6,6 +6,7 @@
 import '../estadistica/catalogo.dart';
 import '../modelos/dataset.dart';
 import '../modelos/resultado.dart';
+import 'graficas_3d.dart';
 import 'graficas_categoricas.dart';
 import 'graficas_intervalos.dart';
 import 'graficas_normalidad.dart';
@@ -137,6 +138,30 @@ const catalogoDeGraficas = [
     categoria: 'Relación y normalidad',
     entradas: [EntradaAnalisis(nombre: 'Variable', ayuda: 'Numérica. Ej: nota, edad', soloNumericas: true)],
   ),
+  // --- 3D ---
+  DefinicionAnalisis(
+    id: 'barras_3d',
+    ejemplo: '¿Qué red social usa cada ciclo? (vista en 3D)',
+    nombre: 'Barras 3D',
+    descripcion: 'Recuento de dos variables categóricas en barras 3D. Arrástrala para girarla.',
+    categoria: '3D',
+    entradas: [
+      EntradaAnalisis(nombre: 'Eje X', ayuda: 'Categórica. Ej: ciclo'),
+      EntradaAnalisis(nombre: 'Eje de profundidad', ayuda: 'Categórica. Ej: red social'),
+    ],
+  ),
+  DefinicionAnalisis(
+    id: 'dispersion_3d',
+    ejemplo: '¿La nota depende de las horas de estudio y de la edad a la vez?',
+    nombre: 'Dispersión 3D',
+    descripcion: 'Un punto por caso con tres variables numéricas. Arrástrala para girarla.',
+    categoria: '3D',
+    entradas: [
+      EntradaAnalisis(nombre: 'Eje X', ayuda: 'Numérica. Ej: horas de estudio', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Eje Y (vertical)', ayuda: 'Numérica. Ej: promedio', soloNumericas: true),
+      EntradaAnalisis(nombre: 'Eje de profundidad', ayuda: 'Numérica. Ej: edad', soloNumericas: true),
+    ],
+  ),
 ];
 
 /// Genera una gráfica del catálogo con las columnas elegidas.
@@ -169,6 +194,10 @@ Resultado generarGrafica(String id, Dataset datos, List<int> columnas) {
       return graficaQQ(datos, columnas[0]);
     case 'pp':
       return graficaPP(datos, columnas[0]);
+    case 'barras_3d':
+      return graficaBarrasAgrupadas(datos, columnas[0], columnas[1], tipo: TipoGrafica.barras3d);
+    case 'dispersion_3d':
+      return graficaDispersion3D(datos, columnas[0], columnas[1], columnas[2]);
     default:
       throw ArgumentError('Gráfica desconocida: $id');
   }
