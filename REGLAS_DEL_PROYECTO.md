@@ -1,4 +1,4 @@
-# Instrucciones para asistentes de IA que trabajen en este repo
+# Reglas del proyecto
 
 - Lee y sigue `ESTILO.md` antes de escribir código. El código debe ser fácil de explicar a un
   estudiante: funciones cortas, bucles `for` normales, nombres en español, comentarios del "para qué".
